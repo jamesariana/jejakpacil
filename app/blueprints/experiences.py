@@ -148,6 +148,8 @@ def create():
         form = request.form
     else:
         form = {"type": "magang", "work_mode": "onsite", "visibility": "sivitas", "how_obtained": "portal"}
+        # Dari tombol di halaman perusahaan: ?perusahaan=Tokopedia langsung mengisi nama perusahaannya.
+        form["company_name"] = request.args.get("perusahaan", "").strip()[:120]
     return render_template(
         "experiences/form.html", form=form, errors=errors, experience=None, company_names=_company_names(),
         selected_stages=_stages_in(form),

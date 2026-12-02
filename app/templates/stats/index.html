@@ -16,9 +16,28 @@
 
 {% if totals.experiences %}
   <div class="charts">
+    {% if trend|length > 1 %}
+      <section class="chart stat-wide">
+        <h2 class="chart-title"><span class="icon-tile">{{ icon('chart', 18) }}</span>{{ _("Pengalaman per tahun mulai") }}</h2>
+        <div class="trend" role="list">
+          {% for row in trend %}
+            <div class="trend-col" role="listitem" aria-label="{{ row.year }}: {{ _('{n} magang', n=row.magang) }}, {{ _('{n} kerja dan lainnya', n=row.kerja) }}">
+              <span class="trend-value" aria-hidden="true">{{ row.magang }} / {{ row.kerja }}</span>
+              <span class="trend-bars" aria-hidden="true">
+                <span class="trend-bar" style="height: {{ row.magang_percent }}%"></span>
+                <span class="trend-bar is-work" style="height: {{ row.kerja_percent }}%"></span>
+              </span>
+              <span class="trend-year" aria-hidden="true">{{ row.year }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="trend-legend"><span>{{ _("Magang") }}</span><span class="is-work">{{ _("Kerja, riset, asdos, dan lainnya") }}</span></p>
+      </section>
+    {% endif %}
     {% for chart in charts %}
       {% if chart.bars %}
-        <section class="chart">
+        {# Kalau jumlah grafik ganjil, grafik terakhir dibuat selebar halaman supaya tidak ada ruang kosong. #}
+        <section class="chart{% if loop.last and loop.length is odd %} stat-wide{% endif %}">
           <h2 class="chart-title"><span class="icon-tile">{{ icon(chart.icon, 18) }}</span>{{ chart.title|t }}</h2>
           <ol class="bars">
             {% for bar in chart.bars %}

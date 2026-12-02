@@ -83,7 +83,7 @@
             {{ icon('chat', 19) }}
             <span class="nav-msg-count" data-unread-count{% if not unread_messages %} hidden{% endif %}>{{ unread_messages if unread_messages < 100 else '99+' }}</span>
           </a>
-          <a class="btn btn-primary btn-small" href="{{ url_for('experiences.create') }}">{{ icon('plus', 16) }}<span>{{ _("Tambah") }}<span class="hide-small"> {{ _("pengalaman") }}</span></span></a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('experiences.create') }}">{{ icon('plus', 16) }}<span class="btn-label">{{ _("Tambah") }}<span class="hide-small"> {{ _("pengalaman") }}</span></span></a>
           <details class="menu">
             <summary>
               {{ avatar(g.user.full_name, g.user.photo, 'sm') }}

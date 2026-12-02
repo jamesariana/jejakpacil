@@ -1,0 +1,116 @@
+/* 15-penyempurnaan.css: perbaikan tampilan setelah uji coba di laptop dan HP.
+   Isinya: bilah atas yang ringkas di HP, kepala halaman yang lebih pendek di HP,
+   tombol lipat filter Jelajahi, sisi kanan halaman thread, statistik, ringkasan
+   perusahaan, dan lencana "Terbuka untuk ditanya". */
+
+/* ---------- Bilah atas di HP ---------- */
+.topbar { transition: transform 0.25s ease; }
+.topbar.topbar-hidden { transform: translateY(calc(-100% - 16px)); }
+
+@media (max-width: 560px) {
+  /* Tombol "Tambah" jadi ikon bulat saja, supaya logo dan ikon akun muat di satu baris.
+     Teksnya disembunyikan secara visual tapi tetap dibaca pembaca layar. */
+  .account .btn-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  .account .btn-primary.btn-small { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .topbar-row { gap: 6px 8px; }
+}
+
+/* ---------- Kepala halaman (panel biru) lebih pendek di HP ---------- */
+@media (max-width: 560px) {
+  .page-head { padding: 20px 20px 22px; margin-bottom: 18px; background-image: var(--dots); background-size: 18px 18px; }
+  .page-head h1 { font-size: 1.75rem; }
+  .page-head .lede { font-size: 0.98rem; }
+}
+
+/* ---------- Tombol lipat filter Jelajahi (hanya muncul di HP, lihat filter.js) ---------- */
+.dir-more { display: grid; gap: 18px; }
+.dir-filter.is-collapsed .dir-more { display: none; }
+.dir-more-toggle {
+  display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 42px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  font: inherit; font-weight: 700; color: var(--ink); cursor: pointer;
+}
+.dir-more-toggle[hidden] { display: none; }
+.dir-more-toggle:hover { background: var(--hover-bg-strong); }
+.dir-more-toggle .count { margin-left: 2px; }
+.dir-more-caret { display: inline-flex; transform: rotate(90deg); transition: transform 0.2s ease; color: var(--ink-3); }
+.dir-more-toggle[aria-expanded="true"] .dir-more-caret { transform: rotate(-90deg); }
+:root[data-theme="dark"] .dir-more-toggle { background: #1f3249; border-color: #4f7096; color: #f7fbfc; }
+
+/* ---------- Halaman thread: kolom kanan ---------- */
+.thread-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
+.thread-main { min-width: 0; }
+.thread-aside { display: grid; gap: 16px; position: sticky; top: 100px; }
+.aside-card {
+  display: grid; gap: 10px; padding: 18px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius-l); box-shadow: var(--shadow-s);
+}
+.aside-card h2 { margin: 0; font-size: 0.95rem; }
+.aside-person { display: flex; align-items: center; gap: 12px; }
+.aside-person strong { display: block; }
+.aside-person span { font-size: 0.88rem; color: var(--ink-2); }
+.aside-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.aside-list a { font-weight: 600; text-decoration: none; color: var(--ink); }
+.aside-list a:hover { text-decoration: underline; }
+.aside-list small { display: block; color: var(--ink-3); }
+@media (max-width: 960px) {
+  .thread-layout { grid-template-columns: 1fr; }
+  .thread-aside { position: static; }
+}
+
+/* ---------- Statistik ---------- */
+.stat-wide { grid-column: 1 / -1; }
+.trend { display: flex; align-items: flex-end; gap: 10px; height: 180px; padding-top: 8px; }
+.trend-col { flex: 1; display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 6px; height: 100%; min-width: 0; }
+.trend-bars { display: flex; align-items: flex-end; gap: 3px; height: 100%; width: 100%; justify-content: center; }
+.trend-bar { width: min(22px, 40%); border-radius: 6px 6px 2px 2px; background: var(--blue); min-height: 2px; }
+.trend-bar.is-work { background: #a8c3e0; }
+.trend-value { font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+.trend-year { font-size: 0.8rem; color: var(--ink-3); }
+.trend-legend { display: flex; gap: 16px; margin: 4px 0 0; font-size: 0.85rem; color: var(--ink-2); }
+.trend-legend span::before {
+  content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 3px; background: var(--blue);
+}
+.trend-legend .is-work::before { background: #a8c3e0; }
+:root[data-theme="dark"] .trend-bar.is-work, :root[data-theme="dark"] .trend-legend .is-work::before { background: #4f7096; }
+
+/* ---------- Ringkasan di kepala halaman perusahaan ---------- */
+.company-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.company-facts li {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px;
+  background: var(--blue-wash); font-size: 0.88rem; color: var(--ink-2);
+}
+.company-facts strong { color: var(--ink); }
+:root[data-theme="dark"] .company-facts li { background: #2e4d70; color: #c9dbea; }
+:root[data-theme="dark"] .company-facts strong { color: #f7fbfc; }
+
+/* ---------- Ajakan di bagian yang masih kosong ---------- */
+.empty-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* ---------- Lencana "Terbuka untuk ditanya" (bentuk dasarnya di 14-terbuka.css) ---------- */
+.badge-open { font-size: 0.8rem; font-weight: 700; white-space: nowrap; vertical-align: middle; }
+.open-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; }
+.field-check { align-self: end; }
+:root[data-theme="dark"] .badge-open { background: #1f4a35; color: #bfe8cf; }
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar, .dir-more-caret { transition: none; }
+}
+
+/* Halaman thread di dalam tata letak dua kolom tidak perlu dibatasi 820px lagi. */
+.thread-layout .thread-page { max-width: none; }
+.aside-card .muted { margin: 0; font-size: 0.88rem; }
+.aside-person { text-decoration: none; color: inherit; }
+.aside-person:hover strong { text-decoration: underline; }
+.empty-cta p { margin: 0; flex: 1 1 280px; }
+
+/* ---------- Form tidak melebar keluar layar HP ----------
+   Grid dengan satu kolom "auto" ikut melebar mengikuti isi yang paling lebar
+   (misalnya tombol pilih file), sehingga halaman Edit profil bisa digeser ke samping di HP.
+   minmax(0, 1fr) membuat kolomnya selalu selebar wadah. */
+.narrow, .form, .form-section, .field { grid-template-columns: minmax(0, 1fr); }
+.photo-field .field { min-width: 0; }
+input[type="file"] { max-width: 100%; }

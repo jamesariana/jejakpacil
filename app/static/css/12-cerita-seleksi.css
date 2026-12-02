@@ -14,8 +14,10 @@
 .input-suffix input { flex: 1; min-width: 0; }
 .input-suffix span { color: var(--ink-2); font-weight: 600; }
 .stage-picks .pill-body { font-size: 0.88rem; }
-.dir-verified { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
-.dir-verified .dir-label { flex-basis: 100%; }
+/* Dua toggle (terverifikasi, ada cerita seleksi) mendapat baris sendiri selebar filter.
+   Kalau dimasukkan ke satu kolom grid 200px, keduanya meluber dan menimpa dropdown Bidang. */
+.dir-fields .dir-verified { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.dir-verified .dir-label { display: none; }
 
 /* Cerita seleksi di kartu pengalaman */
 .story { margin-top: 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--soft-bg); }

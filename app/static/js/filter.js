@@ -16,3 +16,23 @@ document.querySelectorAll("form[data-autosubmit]").forEach((form) => {
     });
   });
 });
+
+// 13. Filter Jelajahi dilipat di HP.
+//     Di layar sempit, panel filter panjang sekali sehingga hasil baru terlihat setelah
+//     menggulir jauh. Di sana filter selain kolom pencarian disembunyikan di balik tombol
+//     "Filter". Filter yang aktif tetap terlihat sebagai chip di bawah panel.
+document.querySelectorAll("[data-filter-toggle]").forEach((button) => {
+  const form = button.closest("form");
+  const small = window.matchMedia("(max-width: 640px)");
+  const setOpen = (open) => {
+    form.classList.toggle("is-collapsed", !open);
+    button.setAttribute("aria-expanded", String(open));
+  };
+  const update = () => {
+    button.hidden = !small.matches;
+    setOpen(!small.matches);
+  };
+  update();
+  small.addEventListener("change", update);
+  button.addEventListener("click", () => setOpen(button.getAttribute("aria-expanded") !== "true"));
+});

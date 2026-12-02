@@ -2,6 +2,7 @@
 
 
 
+from app.db import execute
 from tests.base import BaseTest
 
 
@@ -71,3 +72,49 @@ class LanguageTest(BaseTest):
                     "/pengalaman/tambah", "/profil/edit", "/forum/buat"):
             self.assertEqual(self.client.get(url).status_code, 200, url)
         self.assertEqual(sorted(i18n.MISSING), [])
+
+
+class LookAndFeelTest(BaseTest):
+    """Bagian tampilan yang ditambahkan setelah uji coba di HP dan laptop."""
+
+    def setUp(self):
+        super().setUp()
+        self.register()
+        self.login()
+
+    def test_lencana_terbuka_untuk_ditanya(self):
+        self.logout()
+        self.register(email="sari@ui.ac.id", name="Sari Dewi")
+        self.login()
+        with self.app.app_context():
+            execute("UPDATE users SET open_to_questions = 1, open_note = 'review CV' WHERE email = 'sari@ui.ac.id'")
+        sari = self.db("SELECT id FROM users WHERE email = 'sari@ui.ac.id'", one=True)["id"]
+        page = self.client.get(f"/mahasiswa/{sari}").get_data(as_text=True)
+        self.assertIn("Terbuka untuk ditanya", page)
+        self.assertIn("review CV", page)
+        people = self.client.get("/mahasiswa?terbuka=1").get_data(as_text=True)
+        self.assertIn("Sari Dewi", people)
+        self.assertNotIn("Budi Santoso", people)
+
+    def test_pengaturan_terbuka_di_edit_profil(self):
+        page = self.client.get("/profil/edit").get_data(as_text=True)
+        self.assertIn('name="open_to_questions"', page)
+        self.assertIn('name="open_note"', page)
+
+    def test_tombol_cerita_seleksi_mengisi_nama_perusahaan(self):
+        page = self.client.get("/pengalaman/tambah?perusahaan=Tokopedia").get_data(as_text=True)
+        self.assertIn('value="Tokopedia"', page)
+
+    def test_tren_per_tahun_di_statistik(self):
+        self.add_experience(start_date="2024-06", end_date="2024-08")
+        self.add_experience(start_date="2025-06", end_date="2025-08", position="Data Analyst Intern")
+        page = self.client.get("/statistik").get_data(as_text=True)
+        self.assertIn("Pengalaman per tahun mulai", page)
+        self.assertIn("2024", page)
+        self.assertIn("2025", page)
+
+    def test_filter_jelajahi_punya_tombol_lipat(self):
+        page = self.client.get("/pengalaman").get_data(as_text=True)
+        self.assertIn("data-filter-toggle", page)
+        self.assertIn('id="filter-lain"', page)
+

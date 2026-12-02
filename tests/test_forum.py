@@ -83,6 +83,15 @@ class ForumTest(BaseTest):
         self.assertIn("Anonim", page)
         self.assertNotIn("Budi Santoso", page)
 
+    def test_kolom_kanan_thread(self):
+        self.create_thread(title="Thread pertama tentang magang")
+        self.create_thread(title="Thread kedua tentang magang")
+        page = self.client.get("/forum/t/2").get_data(as_text=True)
+        self.assertIn("Penulis", page)
+        self.assertIn("Budi Santoso", page)
+        self.assertIn("Diskusi lain di kategori ini", page)
+        self.assertIn("Thread pertama tentang magang", page)
+
     def test_isi_tidak_bisa_menyisipkan_html(self):
         self.create_thread(body="<script>alert('xss')</script> isi biasa")
         page = self.client.get("/forum/t/1").get_data(as_text=True)

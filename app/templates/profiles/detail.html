@@ -12,6 +12,9 @@
         <span class="tag">{{ _('Alumni') if person.status == 'alumni' else _('Mahasiswa aktif') }}</span>
         {{ person.prodi|t }} {{ _("angkatan") }} {{ person.angkatan }}{% if person.status == 'alumni' and person.grad_year %}{{ _(", lulus") }} {{ person.grad_year }}{% endif %}
       </p>
+      {% if person.open_to_questions %}
+        <p class="open-line"><span class="badge-open">{{ _("Terbuka untuk ditanya") }}</span>{% if person.open_note %} <span class="muted">{{ person.open_note }}</span>{% endif %}</p>
+      {% endif %}
       {% if person.bio %}<p class="profile-bio">{{ person.bio }}</p>{% endif %}
       {% if person.github_url or person.linkedin_url or person.portfolio_url or person.cv %}
         <p class="link-pills">

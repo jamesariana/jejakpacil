@@ -112,4 +112,34 @@ def index():
             "bars": to_bars(by_angkatan),
         },
     ]
-    return render_template("stats/index.html", totals=totals, charts=charts)
+    charts = [chart for chart in charts if chart["bars"]]
+    return render_template("stats/index.html", totals=totals, charts=charts, trend=yearly_trend())
+
+
+def yearly_trend(years=6):
+    """Jumlah pengalaman per tahun mulai, dipisah magang dan selain magang (kerja, riset, dll.).
+
+    Hanya `years` tahun terakhir yang punya data. Tinggi batang dihitung relatif terhadap
+    tahun dengan jumlah terbesar, sama seperti to_bars().
+    """
+    rows = query(
+        """SELECT substr(start_date, 1, 4) AS year,
+                  SUM(type = 'magang') AS magang,
+                  SUM(type != 'magang') AS kerja
+             FROM experiences
+            WHERE visibility != 'privat' AND start_date IS NOT NULL
+            GROUP BY year ORDER BY year DESC LIMIT ?""",
+        (years,),
+    )
+    rows = list(reversed(rows))
+    biggest = max((max(row["magang"], row["kerja"]) for row in rows), default=0)
+    return [
+        {
+            "year": row["year"],
+            "magang": row["magang"],
+            "kerja": row["kerja"],
+            "magang_percent": round(row["magang"] / biggest * 100, 1) if biggest else 0,
+            "kerja_percent": round(row["kerja"] / biggest * 100, 1) if biggest else 0,
+        }
+        for row in rows
+    ]
