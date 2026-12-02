@@ -2,7 +2,7 @@
 
 import re
 
-from flask import g, url_for
+from flask import flash, g, url_for
 
 from .db import execute, get_db, query
 from .logos import fetch_logo
@@ -157,6 +157,18 @@ def profile_checklist(user):
 def has_selection_story(e):
     return bool(e["selection_stages"] or e["selection_weeks"] or e["selection_difficulty"]
                 or e["selection_questions"] or e["selection_tips"])
+
+
+def celebrate_if_profile_completed(user_id, done_before):
+    """Beri pesan perayaan kalau profil BARU SAJA lengkap (misalnya dari 4/5 jadi 5/5).
+
+    `done_before` adalah profile_checklist(...)["done"] sebelum perubahan disimpan.
+    Pesannya berkategori "celebrate"; tampilan.js menampilkannya sebagai toast + confetti.
+    """
+    user = query("SELECT * FROM users WHERE id = ?", (user_id,), one=True)
+    after = profile_checklist(user)
+    if done_before < after["total"] == after["done"]:
+        flash("Profilmu sudah lengkap! Sekarang kakak dan adik tingkat lebih mudah menemukanmu.", "celebrate")
 
 
 def selection_summary(experiences):

@@ -29,6 +29,7 @@ CSS_FILES = [
     "13-cv.css",             # buat CV dan halaman cek keaslian
     "14-terbuka.css",        # pengaturan "Terbuka untuk ditanya"
     "15-penyempurnaan.css",  # tampilan HP, kolom kanan thread, statistik, ringkasan perusahaan
+    "16-animasi.css",        # pop-up, toast, pembesar foto, transisi halaman, animasi
 ]
 JS_FILES = [
     "form.js",        # isian bersyarat, konfirmasi hapus, menu akun
@@ -39,6 +40,7 @@ JS_FILES = [
     "kata-sandi.js",  # tombol Tampilkan kata sandi
     "notifikasi.js",  # angka di ikon lonceng dan pesan
     "cv.js",          # pratinjau CV yang langsung diperbarui
+    "tampilan.js",    # toast, pembesar foto, animasi, perayaan profil lengkap
 ]
 
 

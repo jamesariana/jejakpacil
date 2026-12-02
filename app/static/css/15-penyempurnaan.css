@@ -114,3 +114,15 @@
 .narrow, .form, .form-section, .field { grid-template-columns: minmax(0, 1fr); }
 .photo-field .field { min-width: 0; }
 input[type="file"] { max-width: 100%; }
+
+/* ---------- Tombol yang sedang mengirim form (lihat bagian 15 di form.js) ---------- */
+.is-submitting { position: relative; opacity: 0.7; cursor: progress; pointer-events: none; }
+.is-submitting::after {
+  content: ""; width: 14px; height: 14px; margin-left: 8px; flex: none;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation: putar 0.7s linear infinite;
+}
+@keyframes putar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-submitting::after { animation: none; border-right-color: currentColor; opacity: 0.5; }
+}

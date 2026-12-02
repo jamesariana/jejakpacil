@@ -2,7 +2,7 @@
 
 
 
-from app.db import execute
+from app.db import execute, query
 from tests.base import BaseTest
 
 
@@ -118,3 +118,53 @@ class LookAndFeelTest(BaseTest):
         self.assertIn("data-filter-toggle", page)
         self.assertIn('id="filter-lain"', page)
 
+
+
+class MetaTagTest(BaseTest):
+    """Deskripsi dan Open Graph untuk mesin pencari dan kartu pratinjau tautan."""
+
+    def test_beranda_punya_deskripsi_dan_gambar_pratinjau(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('<meta name="description" content="Riwayat magang dan kerja', page)
+        self.assertIn('property="og:image" content="http://localhost/static/og-image.png"', page)
+        self.assertEqual(self.client.get("/static/og-image.png").status_code, 200)
+
+    def test_halaman_perusahaan_punya_deskripsi_sendiri(self):
+        self.register()
+        self.login()
+        self.add_experience()
+        self.make_admin("budi@ui.ac.id")
+        company = self.db("SELECT id, slug FROM companies", one=True)
+        with self.app.app_context():
+            execute("UPDATE companies SET is_approved = 1 WHERE id = ?", (company["id"],))
+        page = self.client.get(f"/perusahaan/{company['slug']}").get_data(as_text=True)
+        self.assertIn('property="og:title" content="Tokopedia"', page)
+        self.assertIn("1 mahasiswa dan alumni Fasilkom UI pernah magang atau bekerja di Tokopedia", page)
+
+
+class InteractionTest(BaseTest):
+    """Pop-up konfirmasi, pembesar foto, dan perayaan profil lengkap."""
+
+    def setUp(self):
+        super().setUp()
+        self.register()
+        self.login()
+
+    def test_kerangka_popup_dan_pembesar_foto_ada(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('id="popup-konfirmasi"', page)
+        self.assertIn('id="pembesar-foto"', page)
+
+    def test_perayaan_hanya_saat_profil_baru_lengkap(self):
+        # Empat dari lima sudah terisi; pengalaman pertama melengkapinya.
+        with self.app.app_context():
+            from app.queries import set_user_skills
+            execute("UPDATE users SET bio = 'Halo', photo = 'foto.jpg', cv = 'cv.pdf' WHERE email = 'budi@ui.ac.id'")
+            user_id = query("SELECT id FROM users WHERE email = 'budi@ui.ac.id'", one=True)["id"]
+            set_user_skills(user_id, ["Python"])
+        page = self.add_experience(follow_redirects=True).get_data(as_text=True)
+        self.assertIn("Profilmu sudah lengkap!", page)
+        self.assertIn("flash-celebrate", page)
+        # Pengalaman kedua: profil sudah lengkap sebelumnya, jadi tidak dirayakan lagi.
+        page = self.add_experience(position="Data Analyst Intern", follow_redirects=True).get_data(as_text=True)
+        self.assertNotIn("Profilmu sudah lengkap!", page)

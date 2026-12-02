@@ -69,7 +69,7 @@ class BaseTest(unittest.TestCase):
         with self.app.app_context():
             execute("UPDATE users SET role = 'admin' WHERE email = ?", (email,))
 
-    def add_experience(self, **extra):
+    def add_experience(self, follow_redirects=False, **extra):
         data = {
             "company_name": "Tokopedia", "company_website": "tokopedia.com",
             "position": "Software Engineer Intern", "type": "magang",
@@ -78,7 +78,9 @@ class BaseTest(unittest.TestCase):
             "skills": "Python, python, SQL", "role_category": "swe_backend",
         }
         data.update(extra)
-        return self.client.post("/pengalaman/tambah", data=data, content_type="multipart/form-data")
+        return self.client.post(
+            "/pengalaman/tambah", data=data, content_type="multipart/form-data", follow_redirects=follow_redirects
+        )
 
     def db(self, sql, params=(), one=False):
         with self.app.app_context():

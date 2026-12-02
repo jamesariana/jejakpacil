@@ -5,7 +5,15 @@ from flask import Blueprint, abort, flash, g, redirect, render_template, request
 from ..constants import PRODI, STATUS
 from ..db import execute, query
 from ..forms import validate_availability, validate_identity, validate_links
-from ..queries import EXP_SELECT, parse_skills, profile_checklist, set_user_skills, user_skills, visibility_sql
+from ..queries import (
+    EXP_SELECT,
+    celebrate_if_profile_completed,
+    parse_skills,
+    profile_checklist,
+    set_user_skills,
+    user_skills,
+    visibility_sql,
+)
 from ..security import login_required
 from ..utils import Page, delete_upload, save_image, save_pdf
 
@@ -84,6 +92,7 @@ def edit():
     user = g.user
     errors = {}
     if request.method == "POST":
+        done_before = profile_checklist(user)["done"]
         data, errors = validate_identity(request.form)
         links, link_errors = validate_links(request.form)
         errors.update(link_errors)
@@ -128,6 +137,7 @@ def edit():
             if cv != user["cv"]:
                 delete_upload("cv", user["cv"])
             flash("Profil disimpan.", "success")
+            celebrate_if_profile_completed(user["id"], done_before)
             return redirect(url_for("profiles.detail", user_id=user["id"]))
 
         # Ada error: buang file yang baru saja diunggah supaya tidak menumpuk.

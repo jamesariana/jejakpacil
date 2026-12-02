@@ -108,7 +108,7 @@ Langkah lengkap untuk PythonAnywhere (gratis), termasuk pengiriman email lewat G
 python -m unittest discover -s tests -v
 ```
 
-Ada 137 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
+Ada 141 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
 seterusnya; pembantu bersamanya di `tests/base.py`). Tesnya mencakup pendaftaran, login, lupa dan ganti kata sandi, CSRF, pengalaman dan
 aturan privasinya, cerita seleksi, unggahan, perusahaan dan panel admin, pengambilan logo (dengan
 balasan tiruan), forum dan lampirannya, chat pribadi, notifikasi, terjemahan Inggris, migrasi database, cadangan database,
@@ -175,8 +175,8 @@ jejakpacil/
 │   │   ├── _macros.html       potongan tampilan yang dipakai ulang (kartu, ikon, chip)
 │   │   └── _jelajahi_head.html  judul dan tab halaman Jelajahi
 │   └── static/
-│       ├── css/            15 file CSS, dimuat berurutan (01-dasar.css ... 15-penyempurnaan.css)
-│       └── js/             satu file per fitur: form, navigasi, filter, lampiran, chat, kata sandi, notifikasi
+│       ├── css/            16 file CSS, dimuat berurutan (01-dasar.css ... 16-animasi.css)
+│       └── js/             satu file per fitur: form, navigasi, filter, lampiran, chat, kata sandi, notifikasi, cv, tampilan (pop-up, toast, animasi)
 ├── .github/workflows/tes.yml  tes otomatis di GitHub setiap push
 ├── ruff.toml               aturan linter ruff
 ├── tests/                  tes otomatis, satu file per fitur (pembantu bersama di base.py)

@@ -894,4 +894,16 @@ EN = {
     'Seleksi biasanya': 'Selection usually takes',
     'Pernah melamar ke {company}? Jadilah yang pertama bercerita, sebentar saja dan sangat membantu adik tingkat.': 'Applied to {company} before? Be the first to share. It only takes a moment and helps juniors a lot.',
     'Ceritakan proses seleksimu': 'Share your selection story',
+    'Riwayat magang dan kerja mahasiswa serta alumni Fasilkom UI. Cari siapa yang pernah di perusahaan incaranmu, lewat jalur apa, lalu tanya langsung.': 'Internship and job history of Fasilkom UI students and alumni. Find who has worked at the company you want, how they got in, then ask them directly.',
+    '{n} mahasiswa dan alumni Fasilkom UI pernah magang atau bekerja di {company}. Lihat posisi, jalur masuk, dan cerita seleksinya.': '{n} Fasilkom UI students and alumni have interned or worked at {company}. See their roles, how they got in, and their selection stories.',
+    'Pengalaman magang dan kerja anak Fasilkom UI di {company}.': 'Internships and jobs of Fasilkom UI students at {company}.',
+    # Pop-up, toast, pembesar foto, perayaan profil lengkap
+    'Yakin?': 'Are you sure?',
+    'Ya, lanjutkan': 'Yes, continue',
+    'Foto lampiran': 'Attached photo',
+    'Tutup': 'Close',
+    'Foto sebelumnya': 'Previous photo',
+    'Foto berikutnya': 'Next photo',
+    'Buka ukuran asli': 'Open full size',
+    'Profilmu sudah lengkap! Sekarang kakak dan adik tingkat lebih mudah menemukanmu.': 'Your profile is complete! Seniors and juniors can now find you more easily.',
 }

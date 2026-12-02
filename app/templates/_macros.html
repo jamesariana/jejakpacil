@@ -51,7 +51,9 @@
 
 {% macro avatar(name, photo=None, size='md') %}
   {%- if photo -%}
-    <img class="avatar avatar-{{ size }}" src="{{ media_url('photos', photo) }}" alt="">
+    {#- Gambar kecil di daftar dimuat saat mendekati layar (lazy). Gambar besar di kepala
+        halaman (xl, xxl) langsung terlihat, jadi tetap dimuat segera. -#}
+    <img class="avatar avatar-{{ size }}" src="{{ media_url('photos', photo) }}" alt=""{% if size not in ('xl', 'xxl') %} loading="lazy" decoding="async"{% endif %}>
   {%- else -%}
     <span class="avatar avatar-{{ size }}" style="background: {{ name|warna }}" aria-hidden="true">{{ name|inisial }}</span>
   {%- endif -%}
@@ -60,7 +62,7 @@
 {# Logo perusahaan; jika belum ada file logo, tampilkan kotak berisi inisial. #}
 {% macro logo(name, file=None, size='md') %}
   {%- if file -%}
-    <img class="logo logo-{{ size }}" src="{{ media_url('logos', file) }}" alt="Logo {{ name }}">
+    <img class="logo logo-{{ size }}" src="{{ media_url('logos', file) }}" alt="Logo {{ name }}"{% if size not in ('xl', 'xxl') %} loading="lazy" decoding="async"{% endif %}>
   {%- else -%}
     <span class="logo logo-{{ size }} logo-empty" style="background: {{ name|warna }}" aria-hidden="true">{{ name|inisial }}</span>
   {%- endif -%}
@@ -325,7 +327,7 @@
     <div class="att-grid att-n{{ images|length }}{% if compact %} att-compact{% endif %}">
       {% for f in images %}
         <a href="{{ media_url(folder, f.stored_name) }}" target="_blank" rel="noopener">
-          <img src="{{ media_url(folder, f.stored_name) }}" alt="{{ _('Foto lampiran: {name}', name=f.original_name) }}" loading="lazy">
+          <img src="{{ media_url(folder, f.stored_name) }}" alt="{{ _('Foto lampiran: {name}', name=f.original_name) }}" loading="lazy" decoding="async">
         </a>
       {% endfor %}
     </div>
