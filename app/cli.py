@@ -3,11 +3,16 @@
 Contoh pemakaian (dari folder proyek):
     flask --app app create-admin
     flask --app app seed-demo --with-logos
+    flask --app app backup-db
 """
 
 import io
+import os
+import sqlite3
+from datetime import datetime
 
 import click
+from flask import current_app
 from werkzeug.security import generate_password_hash
 
 from .db import get_db, query
@@ -388,6 +393,27 @@ def register_commands(app):
             )
             click.echo(f"Admin {email} dibuat. Lengkapi profilnya setelah masuk.")
         db.commit()
+
+    @app.cli.command("backup-db")
+    @click.option("--keep", default=14, show_default=True, help="Jumlah cadangan terbaru yang disimpan.")
+    def backup_db(keep):
+        """Salin database ke instance/backups/, lalu hapus cadangan lama di luar --keep terbaru."""
+        folder = os.path.join(current_app.instance_path, "backups")
+        os.makedirs(folder, exist_ok=True)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        target = os.path.join(folder, f"jejakpacil-{stamp}.sqlite3")
+        # backup() milik sqlite3 aman dipakai saat website sedang berjalan: hasilnya tetap
+        # utuh walaupun ada yang menulis ke database di tengah penyalinan (beda dengan cp biasa).
+        destination = sqlite3.connect(target)
+        with destination:
+            get_db().backup(destination)
+        destination.close()
+        click.echo(f"Cadangan disimpan: {target}")
+
+        backups = sorted(name for name in os.listdir(folder) if name.startswith("jejakpacil-"))
+        for name in backups[:-keep] if keep > 0 else []:
+            os.remove(os.path.join(folder, name))
+            click.echo(f"Cadangan lama dihapus: {name}")
 
     @app.cli.command("test-email")
     @click.argument("to")

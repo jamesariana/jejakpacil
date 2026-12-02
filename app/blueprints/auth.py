@@ -4,14 +4,27 @@ from flask import Blueprint, current_app, flash, g, redirect, render_template, r
 from markupsafe import Markup
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from ..i18n import _
-from ..mailer import send_mail
 from ..db import execute, query
 from ..forms import is_allowed_email, validate_identity, validate_new_password
+from ..i18n import _
+from ..mailer import send_mail
 from ..security import (
-    LOGIN_LIMIT_PER_EMAIL, LOGIN_LIMIT_PER_IP, RESET_LIMIT_PER_IP, RESET_MAX_AGE,
-    clear_attempts, client_ip, login_required, make_reset_token, make_verify_token, minutes_until_allowed,
-    password_stamp, prune_attempts, read_reset_token, read_verify_token, record_attempt, start_session,
+    LOGIN_LIMIT_PER_EMAIL,
+    LOGIN_LIMIT_PER_IP,
+    RESET_LIMIT_PER_IP,
+    RESET_MAX_AGE,
+    clear_attempts,
+    client_ip,
+    login_required,
+    make_reset_token,
+    make_verify_token,
+    minutes_until_allowed,
+    password_stamp,
+    prune_attempts,
+    read_reset_token,
+    read_verify_token,
+    record_attempt,
+    start_session,
 )
 from ..utils import is_safe_next
 

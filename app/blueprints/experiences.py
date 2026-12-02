@@ -2,10 +2,10 @@
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from ..i18n import _
 from ..constants import EXP_TYPES, PRODI, ROLE_CATEGORIES
 from ..db import execute, query
 from ..forms import validate_experience
+from ..i18n import _
 from ..queries import EXP_SELECT, get_or_create_company, set_experience_skills, visibility_sql
 from ..security import is_admin, login_required
 from ..utils import Page, delete_upload, save_proof, url_with

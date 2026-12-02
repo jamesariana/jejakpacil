@@ -103,7 +103,7 @@ def edit():
             if new_cv and new_cv.filename:
                 cv = save_pdf(new_cv, "cv")
         except ValueError as error:
-            errors["cv"] = "CV harus berformat PDF."
+            errors["cv"] = str(error)  # "harus PDF" atau "maksimal 5 MB"
         if request.form.get("remove_photo"):
             photo = None
         if request.form.get("remove_cv"):

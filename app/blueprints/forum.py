@@ -1,12 +1,14 @@
 """Forum: thread, balasan, suara (upvote), dan laporan. Hanya untuk pengguna yang masuk."""
 
+import re
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .. import attachments
 from ..db import execute, query
+from ..forms import validate_thread
 from ..i18n import _
 from ..notifications import notify
-from ..forms import validate_thread
 from ..queries import approved_companies
 from ..security import is_admin, login_required
 from ..utils import Page, delete_upload
@@ -35,6 +37,16 @@ def _categories():
     )
 
 
+def fts_query(text):
+    """Ubah teks pencarian jadi kueri FTS5: setiap kata harus ada, boleh sebagai awalan.
+
+    "magang tokop" -> '"magang"* "tokop"*'. Setiap kata dikutip supaya tanda baca dan kata
+    khusus FTS5 (AND, OR, NOT) dari pengguna tidak dibaca sebagai perintah.
+    """
+    words = re.findall(r"\w+", text)
+    return " ".join(f'"{word}"*' for word in words)
+
+
 def _get_thread(thread_id):
     thread = query(f"{THREAD_SELECT} WHERE t.id = ?", (thread_id,), one=True)
     if thread is None or (thread["is_hidden"] and not is_admin()):
@@ -51,9 +63,14 @@ def index():
         where.append("cat.slug = ?")
         params.append(args["kategori"])
     if args.get("q", "").strip():
-        where.append("(t.title LIKE ? OR t.body LIKE ?)")
-        like = f"%{args['q'].strip()}%"
-        params += [like, like]
+        match = fts_query(args["q"])
+        if match:
+            where.append("t.id IN (SELECT rowid FROM threads_fts WHERE threads_fts MATCH ?)")
+            params.append(match)
+        else:  # isinya hanya tanda baca, jadi dicari apa adanya
+            where.append("(t.title LIKE ? OR t.body LIKE ?)")
+            like = f"%{args['q'].strip()}%"
+            params += [like, like]
     where_sql = " AND ".join(where)
     order = "n_votes DESC, t.created_at DESC" if args.get("urut") == "populer" else "t.created_at DESC"
 

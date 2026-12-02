@@ -13,7 +13,8 @@ from datetime import date
 from xml.sax.saxutils import escape
 
 from flask import g
-from PIL import Image as PILImage, ImageDraw, ImageOps
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageOps
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4

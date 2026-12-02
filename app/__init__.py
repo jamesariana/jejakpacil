@@ -11,7 +11,6 @@ from flask import Flask, current_app, g, render_template, url_for
 
 from . import attachments, constants, db, i18n, notifications, security, utils
 
-
 # File CSS dan JavaScript, dimuat sesuai urutan daftar ini.
 # Urutan CSS penting: aturan di file belakang menimpa aturan di file depan.
 CSS_FILES = [

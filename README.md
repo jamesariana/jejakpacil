@@ -39,7 +39,7 @@ JejakPacil mengumpulkan riwayat itu di satu tempat yang khusus untuk sivitas Fas
 
 ## Teknologi
 
-- **Python 3.10+** dengan **Flask** sebagai kerangka web
+- **Python 3.11+** dengan **Flask** sebagai kerangka web
 - **SQLite** (modul bawaan `sqlite3`) sebagai database, dengan SQL yang ditulis sendiri
 - **Jinja2** untuk template HTML, CSS dan sedikit JavaScript tanpa framework
 - **Pillow** untuk memeriksa dan mengecilkan gambar unggahan
@@ -54,7 +54,7 @@ mengirim email lewat SMTP, decorator, dan tes otomatis dengan objek tiruan (mock
 
 ## Cara menjalankan
 
-Butuh Python 3.10 atau lebih baru.
+Butuh Python 3.11 atau lebih baru.
 
 ```bash
 # 1. Buat dan aktifkan lingkungan virtual
@@ -108,15 +108,29 @@ Langkah lengkap untuk PythonAnywhere (gratis), termasuk pengiriman email lewat G
 python -m unittest discover -s tests -v
 ```
 
-Ada 100 tes yang mencakup pendaftaran, login, lupa dan ganti kata sandi, CSRF, pengalaman dan
+Ada 131 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
+seterusnya; pembantu bersamanya di `tests/base.py`). Tesnya mencakup pendaftaran, login, lupa dan ganti kata sandi, CSRF, pengalaman dan
 aturan privasinya, cerita seleksi, unggahan, perusahaan dan panel admin, pengambilan logo (dengan
-balasan tiruan), forum dan lampirannya, chat pribadi, notifikasi, terjemahan Inggris, serta file
-CSS dan JavaScript.
+balasan tiruan), forum dan lampirannya, chat pribadi, notifikasi, terjemahan Inggris, migrasi database, cadangan database,
+serta file CSS dan JavaScript.
+
+Untuk menjalankan satu file saja: `python -m unittest tests.test_forum -v`.
+
+### Linter (ruff)
+
+`ruff` memeriksa kesalahan yang tidak sampai membuat error, misalnya import atau variabel yang tidak
+terpakai dan urutan import. Aturannya ada di `ruff.toml`.
+
+```bash
+pip install ruff
+ruff check .          # periksa
+ruff check . --fix    # perbaiki otomatis yang bisa diperbaiki
+```
 
 ### Tes otomatis di GitHub (GitHub Actions)
 
 Setiap kali ada `git push` atau pull request, GitHub menjalankan `.github/workflows/tes.yml`:
-memasang dependensi, memeriksa sintaks Python dan JavaScript, menjalankan semua tes di Python
+memasang dependensi, memeriksa sintaks Python dan JavaScript, menjalankan ruff, menjalankan semua tes di Python
 3.11, 3.12, dan 3.13, lalu mencoba mengisi data demo. Hasilnya ada di tab **Actions**, dan setiap
 commit diberi tanda centang hijau (lulus) atau silang merah (ada yang gagal). Kalau merah, buka
 tab Actions untuk melihat tes mana yang gagal, perbaiki, lalu push lagi.
@@ -130,7 +144,7 @@ jejakpacil/
 ├── app/
 │   ├── __init__.py         create_app(): merakit aplikasi
 │   ├── schema.sql          struktur tabel database
-│   ├── db.py               koneksi SQLite, query(), execute()
+│   ├── db.py               koneksi SQLite, query(), execute(), dan migrasi (MIGRATIONS)
 │   ├── constants.py        pilihan tetap (prodi, jenis pengalaman, industri, ...)
 │   ├── security.py         sesi login, login_required, CSRF, token verifikasi
 │   ├── forms.py            validasi masukan form
@@ -140,7 +154,7 @@ jejakpacil/
 │   ├── attachments.py      lampiran foto/PDF untuk forum dan chat
 │   ├── i18n.py             dua bahasa: fungsi _() dan tombol ID/EN
 │   ├── translations_en.py  kamus terjemahan Inggris
-│   ├── cli.py              perintah create-admin, seed-demo, dan test-email
+│   ├── cli.py              perintah create-admin, seed-demo, test-email, dan backup-db
 │   ├── cv.py               menyusun CV PDF
 │   ├── mailer.py           mengirim email lewat SMTP (Gmail)
 │   ├── fonts/              font DejaVu Sans untuk CV PDF (beserta lisensinya)
@@ -161,10 +175,11 @@ jejakpacil/
 │   │   ├── _macros.html       potongan tampilan yang dipakai ulang (kartu, ikon, chip)
 │   │   └── _jelajahi_head.html  judul dan tab halaman Jelajahi
 │   └── static/
-│       ├── css/            12 file CSS, dimuat berurutan (01-dasar.css ... 12-cerita-seleksi.css)
+│       ├── css/            14 file CSS, dimuat berurutan (01-dasar.css ... 14-terbuka.css)
 │       └── js/             satu file per fitur: form, navigasi, filter, lampiran, chat, kata sandi, notifikasi
 ├── .github/workflows/tes.yml  tes otomatis di GitHub setiap push
-├── tests/test_app.py       tes otomatis
+├── ruff.toml               aturan linter ruff
+├── tests/                  tes otomatis, satu file per fitur (pembantu bersama di base.py)
 └── instance/               database, unggahan, kunci rahasia (tidak masuk Git)
 ```
 
@@ -215,6 +230,30 @@ Setiap pasangan pengguna punya satu percakapan (tabel `conversations`). Pesan ba
 memuat ulang halaman: `chat.js` menanyakan ke `/pesan/<id>/baru?setelah=<id pesan terakhir>` setiap
 4 detik (polling) dan menempelkan HTML pesan yang dikirim server. Cara ini sengaja dipilih supaya
 tetap sederhana dan sepenuhnya Python, tanpa server WebSocket terpisah.
+
+### Database dan migrasi (`db.py`)
+
+`schema.sql` selalu berisi bentuk database terbaru dan dipakai saat database dibuat pertama kali.
+Database yang sudah berisi data (di laptop atau di PythonAnywhere) diperbarui lewat daftar
+`MIGRATIONS` di `db.py`. SQLite menyimpan angka `PRAGMA user_version` di dalam file database, dan
+angka itu dipakai untuk mencatat sudah berapa migrasi yang dijalankan. Saat aplikasi mulai, migrasi
+yang belum dijalankan dikerjakan berurutan, jadi data lama tidak hilang.
+
+Kalau mengubah struktur tabel: (1) ubah `schema.sql`, lalu (2) tambahkan satu fungsi migrasi di
+**akhir** `MIGRATIONS` yang melakukan perubahan yang sama untuk database lama, misalnya
+`add_column_if_missing(db, "users", "kolom_baru", "TEXT")`. Migrasi yang sudah masuk Git jangan
+diubah lagi, karena database orang lain mungkin sudah menjalankannya.
+
+Cadangan database dibuat dengan `flask --app run.py backup-db` (lihat [DEPLOY.md](DEPLOY.md) untuk
+menjadwalkannya setiap hari).
+
+### Pencarian forum (FTS5)
+
+Pencarian di forum memakai FTS5, fitur pencarian teks penuh bawaan SQLite. Tabel `threads_fts`
+menyimpan indeks kata dari judul dan isi thread, dan tiga trigger di `schema.sql` memperbaruinya
+setiap kali thread dibuat, diubah, atau dihapus. Setiap kata yang diketik harus ada dan boleh berupa
+awalan, jadi "tokop wawan" menemukan "Persiapan wawancara Tokopedia". Ini lebih cepat daripada
+`LIKE '%...%'`, yang harus membaca seluruh isi tabel.
 
 ## Keamanan dan privasi
 

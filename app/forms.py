@@ -7,11 +7,18 @@ Setiap fungsi menerima isi form dan mengembalikan (data_bersih, errors).
 import re
 from datetime import datetime
 
-from .i18n import _
 from .constants import (
-    EXP_TYPES, HOW_OBTAINED, PRODI, ROLE_CATEGORIES, SELECTION_DIFFICULTY, SELECTION_STAGES, STATUS, VISIBILITY,
+    EXP_TYPES,
+    HOW_OBTAINED,
+    PRODI,
+    ROLE_CATEGORIES,
+    SELECTION_DIFFICULTY,
+    SELECTION_STAGES,
+    STATUS,
+    VISIBILITY,
     WORK_MODES,
 )
+from .i18n import _
 from .queries import parse_skills
 from .utils import current_month, valid_month, valid_url
 

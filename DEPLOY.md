@@ -98,8 +98,25 @@ workon jejakpacil
 pip install -r requirements.txt   # hanya perlu kalau requirements.txt berubah
 ```
 
-Lalu klik **Reload** di tab Web. Kolom database baru ditambahkan otomatis, jadi data yang sudah ada
-tidak hilang.
+Lalu klik **Reload** di tab Web. Perubahan struktur database dijalankan otomatis lewat migrasi
+(lihat `MIGRATIONS` di `app/db.py`), jadi data yang sudah ada tidak hilang. Supaya lebih aman, buat
+cadangan dulu sebelum `git pull` dengan `flask --app run.py backup-db`.
+
+## Cadangan database otomatis
+
+Semua data ada di satu file, `instance/jejakpacil.sqlite3`. Kalau file itu rusak atau terhapus,
+semuanya hilang. Buat cadangan harian:
+
+1. Buka tab **Tasks** di PythonAnywhere.
+2. Tambahkan *scheduled task* harian (jamnya bebas) dengan perintah:
+
+```bash
+cd ~/jejakpacil && ~/.virtualenvs/jejakpacil/bin/flask --app run.py backup-db
+```
+
+Cadangan disimpan di `instance/backups/`, dan hanya 14 yang terbaru yang disimpan (ubah dengan
+`--keep 30`). Untuk memulihkan, matikan web app, salin salah satu cadangan menjadi
+`instance/jejakpacil.sqlite3`, lalu klik **Reload**.
 
 ## Kalau ada masalah
 

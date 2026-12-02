@@ -42,10 +42,25 @@ def execute(sql, params=()):
     return cursor.lastrowid
 
 
-# Kolom yang ditambahkan setelah tabelnya pertama kali dibuat.
-# CREATE TABLE IF NOT EXISTS tidak menambah kolom ke tabel lama, jadi database yang
-# sudah ada di laptop anggota kelompok diperbarui di sini tanpa menghapus datanya.
-NEW_COLUMNS = {
+# ----- Migrasi -----
+#
+# schema.sql selalu berisi bentuk database TERBARU dan dipakai untuk database baru.
+# Database lama (misalnya yang sudah berisi data di PythonAnywhere atau laptop anggota
+# kelompok) diperbarui lewat daftar MIGRATIONS di bawah, tanpa menghapus datanya.
+#
+# SQLite menyimpan satu angka di file database, `PRAGMA user_version`. Di sini angka itu
+# berarti "sudah berapa migrasi yang dijalankan". Saat aplikasi mulai, migrasi yang belum
+# dijalankan dikerjakan berurutan, lalu angkanya dinaikkan.
+#
+# Cara mengubah struktur database:
+#   1. Ubah schema.sql (supaya database baru langsung punya bentuk terbaru).
+#   2. Tambahkan satu fungsi migrasi di AKHIR daftar MIGRATIONS (untuk database lama).
+#   3. Jangan pernah mengubah atau menghapus migrasi yang sudah ada di Git, karena
+#      database orang lain mungkin sudah menjalankannya.
+
+
+# Kolom yang ditambahkan sebelum ada sistem migrasi bernomor.
+OLD_NEW_COLUMNS = {
     "users": {
         "open_to_questions": "INTEGER NOT NULL DEFAULT 0",
         "open_note": "TEXT NOT NULL DEFAULT ''",
@@ -67,20 +82,63 @@ NEW_COLUMNS = {
 }
 
 
-def _add_missing_columns(db):
-    for table, columns in NEW_COLUMNS.items():
-        existing = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+def add_column_if_missing(db, table, name, definition):
+    """Tambah kolom kalau belum ada. Aman dijalankan berkali-kali."""
+    existing = {row[1] for row in db.execute(f"PRAGMA table_info({table})")}
+    if name not in existing:
+        db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+
+
+def _m001_old_columns(db):
+    """Kolom-kolom yang dulu ditambahkan lewat NEW_COLUMNS."""
+    for table, columns in OLD_NEW_COLUMNS.items():
         for name, definition in columns.items():
-            if name not in existing:
-                db.execute(f"ALTER TABLE {table} ADD COLUMN {name} {definition}")
+            add_column_if_missing(db, table, name, definition)
+
+
+def _m002_forum_search_index(db):
+    """Isi indeks pencarian forum (threads_fts) dengan thread yang sudah ada.
+
+    Tabel dan trigger-nya sudah dibuat oleh schema.sql; untuk database lama tabelnya
+    masih kosong, jadi diisi ulang dari tabel threads.
+    """
+    db.execute("INSERT INTO threads_fts (threads_fts) VALUES ('rebuild')")
+
+
+MIGRATIONS = [
+    _m001_old_columns,
+    _m002_forum_search_index,
+]
+
+
+def schema_version(db):
+    return db.execute("PRAGMA user_version").fetchone()[0]
+
+
+def _set_schema_version(db, version):
+    # PRAGMA tidak bisa memakai parameter "?", jadi angkanya dipastikan int dulu.
+    db.execute(f"PRAGMA user_version = {int(version)}")
+
+
+def run_migrations(db):
+    """Jalankan migrasi yang belum pernah dijalankan di database ini."""
+    for version in range(schema_version(db), len(MIGRATIONS)):
+        MIGRATIONS[version](db)
+        _set_schema_version(db, version + 1)
+        db.commit()
 
 
 def init_db():
-    """Buat tabel yang belum ada, tambah kolom baru, dan isi kategori forum bawaan."""
+    """Buat tabel yang belum ada, jalankan migrasi, dan isi kategori forum bawaan."""
     db = get_db()
+    is_new = db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'users'").fetchone() is None
     with current_app.open_resource("schema.sql") as file:
         db.executescript(file.read().decode("utf-8"))
-    _add_missing_columns(db)
+    if is_new:
+        # Database baru dibuat langsung dari schema.sql terbaru, jadi tidak perlu migrasi.
+        _set_schema_version(db, len(MIGRATIONS))
+    else:
+        run_migrations(db)
     for position, (slug, name, description) in enumerate(DEFAULT_CATEGORIES):
         db.execute(
             "INSERT OR IGNORE INTO categories (slug, name, description, position) VALUES (?, ?, ?, ?)",
