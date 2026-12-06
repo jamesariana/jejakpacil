@@ -228,3 +228,67 @@ def change_password():
             return redirect(url_for("profiles.edit"))
     return render_template("auth/password.html", errors=errors)
 
+# ---------- Hapus akun ----------
+
+def _attachment_files():
+    """Semua lampiran di disk sebagai pasangan (folder, nama file). Chat disimpan di folder "chat"."""
+    return {
+        ("chat" if row["message_id"] else "forum", row["stored_name"])
+        for row in query("SELECT stored_name, message_id FROM attachments")
+    }
+
+
+def delete_account_data(user):
+    """Hapus akun beserta semua datanya, termasuk file unggahan di disk.
+
+    Hampir semua tabel memakai ON DELETE CASCADE ke users, jadi satu DELETE di tabel users
+    menghapus pengalaman, thread, balasan, suara, laporan, chat, notifikasi, dan isian CV.
+    Yang tidak ikut terhapus otomatis hanyalah file di disk, jadi dikumpulkan dulu di sini
+    dan dihapus setelah barisnya benar-benar hilang dari database.
+    """
+    files = [("photos", user["photo"]), ("cv", user["cv"])]
+    files += [
+        ("proofs", row["proof"])
+        for row in query("SELECT proof FROM experiences WHERE user_id = ? AND proof IS NOT NULL", (user["id"],))
+    ]
+    attachments_before = _attachment_files()
+    execute("DELETE FROM users WHERE id = ?", (user["id"],))
+    # Lampiran yang ikut hilang lewat CASCADE (termasuk balasan orang lain di thread-mu).
+    files += sorted(attachments_before - _attachment_files())
+    for folder, name in files:
+        delete_upload(folder, name)
+    clear_attempts("login-gagal", user["email"])
+
+
+@bp.route("/akun/hapus", methods=("GET", "POST"))
+@login_required
+def delete_account():
+    # Admin terakhir tidak boleh menghapus dirinya, supaya website tidak kehilangan semua admin.
+    only_admin = (
+        g.user["role"] == "admin"
+        and query("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'", one=True)["n"] <= 1
+    )
+    error = None
+    if request.method == "POST" and not only_admin:
+        email, ip = g.user["email"], client_ip()
+        # Kata sandi diminta ulang, dan salah ketik dihitung ke batas yang sama dengan halaman masuk,
+        # supaya sesi yang dibajak tidak bisa dipakai menebak kata sandi.
+        wait = max(
+            minutes_until_allowed("login-gagal", email, LOGIN_LIMIT_PER_EMAIL),
+            minutes_until_allowed("login-gagal-ip", ip, LOGIN_LIMIT_PER_IP),
+        )
+        if wait:
+            error = _("Terlalu banyak percobaan masuk yang gagal. Coba lagi dalam {n} menit, atau atur ulang kata sandimu.", n=wait)
+        elif not check_password_hash(g.user["password_hash"], request.form.get("password", "")):
+            record_attempt("login-gagal", email)
+            record_attempt("login-gagal-ip", ip)
+            error = "Kata sandi saat ini salah."
+        else:
+            delete_account_data(g.user)
+            lang = session.get("lang")
+            session.clear()
+            if lang:
+                session["lang"] = lang
+            flash("Akunmu dan semua datanya sudah dihapus. Terima kasih sudah memakai JejakPacil.", "success")
+            return redirect(url_for("main.home"))
+    return render_template("auth/delete_account.html", error=error, only_admin=only_admin)

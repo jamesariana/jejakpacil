@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ _("Hapus akun") }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ _("Hapus akun") }}</h1>
+  <p class="lede">{{ _("Akun dan semua datamu dihapus permanen. Ini tidak bisa dibatalkan.") }}</p>
+</div>
+
+<div class="form form-narrow panel delete-account">
+  <h2>{{ _("Yang ikut terhapus") }}</h2>
+  <ul class="delete-list">
+    <li>{{ _("Profil, foto, CV, dan skill-mu") }}</li>
+    <li>{{ _("Semua pengalaman beserta bukti yang kamu unggah") }}</li>
+    <li>{{ _("Thread dan balasan forum yang kamu tulis, termasuk balasan orang lain di thread-mu") }}</li>
+    <li>{{ _("Suara dan laporan yang kamu kirim") }}</li>
+    <li>{{ _("Semua chat pribadimu, juga di sisi lawan bicaramu") }}</li>
+    <li>{{ _("Isian CV: proyek, organisasi, prestasi, dan sertifikasi") }}</li>
+  </ul>
+  <p class="muted">{{ _("Perusahaan yang pernah kamu tambahkan tetap ada di direktori, tanpa nama pembuatnya.") }}</p>
+  <p class="muted">{{ _("Mau menyimpan salinan dulu?") }} <a href="{{ url_for('cv.options') }}">{{ _("Unduh CV-mu") }}</a> {{ _("sebelum menghapus.") }}</p>
+
+  {% if only_admin %}
+    <p class="error">{{ _("Kamu satu-satunya admin. Jadikan anggota lain admin dulu lewat Panel admin, lalu akunmu bisa dihapus.") }}</p>
+    <div class="form-actions">
+      <a class="btn btn-quiet" href="{{ url_for('profiles.edit') }}">{{ _("Kembali") }}</a>
+    </div>
+  {% else %}
+    <form method="post" novalidate data-confirm="{{ _('Hapus akunmu dan semua datanya secara permanen? Tindakan ini tidak bisa dibatalkan.') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field{% if error %} has-error{% endif %}">
+        <label for="password">{{ _("Masukkan kata sandimu untuk konfirmasi") }}</label>
+        <input id="password" type="password" name="password" autocomplete="current-password" required autofocus>
+        {% if error %}<p class="error">{{ error|t }}</p>{% endif %}
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-quiet btn-danger" type="submit">{{ icon('trash', 16) }}{{ _("Hapus akun") }}</button>
+        <a class="btn btn-quiet" href="{{ url_for('profiles.edit') }}">{{ _("Batal") }}</a>
+      </div>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}
