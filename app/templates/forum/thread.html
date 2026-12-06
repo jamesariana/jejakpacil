@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import avatar, icon, cat_badge, attachment_list, file_picker %}
+{% from "_macros.html" import avatar, logo, icon, cat_badge, attachment_list, file_picker %}
 {% block title %}{{ thread.title }}{% endblock %}
 
 {# Avatar pengirim, atau tanda tanya untuk tulisan anonim. #}
@@ -85,6 +85,8 @@
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('forum.index') }}">{{ _("Forum") }}</a> / <a href="{{ url_for('forum.index', kategori=thread.category_slug) }}">{{ thread.category_name|t }}</a></p>
 
+<div class="thread-layout">
+<div class="thread-main">
 <div class="thread-page">
   <article class="op-card">
     <div class="op-tags">
@@ -174,5 +176,51 @@
       {{ composer() }}
     </div>
   </section>
+</div>
+</div>
+
+<aside class="thread-aside" aria-label="{{ _('Tentang thread ini') }}">
+  {% if author %}
+    <section class="aside-card">
+      <h2>{{ _("Penulis") }}</h2>
+      <a class="aside-person" href="{{ url_for('profiles.detail', user_id=author.id) }}">
+        {{ avatar(author.full_name, author.photo, 'md') }}
+        <div>
+          <strong>{{ author.full_name }}</strong>
+          <span>{{ author.prodi|t }} {{ _("angkatan") }} {{ author.angkatan }}</span>
+        </div>
+      </a>
+      {% if author.open_to_questions %}<span class="badge-open">{{ _("Terbuka untuk ditanya") }}</span>{% endif %}
+    </section>
+  {% endif %}
+
+  {% if company %}
+    <section class="aside-card">
+      <h2>{{ _("Perusahaan di thread ini") }}</h2>
+      <a class="aside-person" href="{{ url_for('companies.detail', slug=company.slug) }}">
+        {{ logo(company.name, company.logo, 'md') }}
+        <div>
+          <strong>{{ company.name }}</strong>
+          <span>{{ company.industry|t }}</span>
+        </div>
+      </a>
+      <p class="muted">{{ _('{n} anak Fasilkom pernah di sini.', n=company.n_people) if company.n_people else _('Belum ada anak Fasilkom yang mencatat pengalaman di sini.') }}</p>
+    </section>
+  {% endif %}
+
+  {% if related %}
+    <section class="aside-card">
+      <h2>{{ _("Diskusi lain tentang {name}", name=company.name) if company else _("Diskusi lain di kategori ini") }}</h2>
+      <ul class="aside-list">
+        {% for row in related %}
+          <li>
+            <a href="{{ url_for('forum.thread', thread_id=row.id) }}">{{ row.title }}</a>
+            <small>{{ _("{n} balasan", n=row.n_replies) }}, {{ row.created_at|lalu }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+</aside>
 </div>
 {% endblock %}

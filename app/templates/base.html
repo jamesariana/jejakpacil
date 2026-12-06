@@ -17,6 +17,19 @@
     })();
   </script>
   <title>{% block title %}{% endblock %}{% if self.title() %} | {% endif %}JejakPacil</title>
+  {# Deskripsi dan Open Graph: dipakai mesin pencari, dan untuk kartu pratinjau saat tautan
+     dibagikan ke WhatsApp, LINE, Instagram, atau X. Halaman bisa mengganti isinya lewat
+     {% block description %} dan {% block og_image %} (contoh: companies/detail.html). #}
+  {% set page_description %}{% filter trim %}{% block description %}{{ _("Riwayat magang dan kerja mahasiswa serta alumni Fasilkom UI. Cari siapa yang pernah di perusahaan incaranmu, lewat jalur apa, lalu tanya langsung.") }}{% endblock %}{% endfilter %}{% endset %}
+  <meta name="description" content="{{ page_description }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JejakPacil">
+  <meta property="og:title" content="{{ self.title()|trim or 'JejakPacil' }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:image" content="{% filter trim %}{% block og_image %}{{ url_for('static', filename='og-image.png', _external=True) }}{% endblock %}{% endfilter %}">
+  <meta property="og:locale" content="{{ 'en_US' if current_language() == 'en' else 'id_ID' }}">
+  <meta name="twitter:card" content="summary_large_image">
   {# SVG untuk Chrome/Firefox; PNG untuk Safari yang tidak menampilkan favicon SVG di tab. #}
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
   <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32.png') }}">
@@ -29,7 +42,7 @@
   <link rel="stylesheet" href="{{ asset_url('css/' ~ name) }}">
   {% endfor %}
 </head>
-<body data-counts-url="{{ url_for('notifications.counts') if g.user else '' }}">
+<body data-counts-url="{{ url_for('notifications.counts') if g.user else '' }}" data-close-label="{{ _('Tutup') }}">
   <a class="skip-link" href="#isi">{{ _("Langsung ke isi") }}</a>
 
   <header class="topbar">
@@ -83,7 +96,7 @@
             {{ icon('chat', 19) }}
             <span class="nav-msg-count" data-unread-count{% if not unread_messages %} hidden{% endif %}>{{ unread_messages if unread_messages < 100 else '99+' }}</span>
           </a>
-          <a class="btn btn-primary btn-small" href="{{ url_for('experiences.create') }}">{{ icon('plus', 16) }}<span>{{ _("Tambah") }}<span class="hide-small"> {{ _("pengalaman") }}</span></span></a>
+          <a class="btn btn-primary btn-small" href="{{ url_for('experiences.create') }}">{{ icon('plus', 16) }}<span class="btn-label">{{ _("Tambah") }}<span class="hide-small"> {{ _("pengalaman") }}</span></span></a>
           <details class="menu">
             <summary>
               {{ avatar(g.user.full_name, g.user.photo, 'sm') }}
@@ -158,6 +171,32 @@
       <p class="footer-note">{{ _("Proyek kelompok Dasar-Dasar Pemrograman 1, Fasilkom UI. Logo perusahaan adalah milik pemiliknya masing-masing dan dipakai hanya sebagai penanda.") }}</p>
     </div>
   </footer>
+
+  {# Pop-up konfirmasi (dipakai form dengan data-confirm, lihat form.js bagian 3) dan
+     pembesar foto lampiran (tampilan.js). Keduanya memakai <dialog> bawaan browser:
+     bisa ditutup dengan Esc dan fokus keyboard otomatis terkurung di dalamnya. #}
+  <dialog class="popup confirm-popup" id="popup-konfirmasi" aria-labelledby="popup-konfirmasi-judul">
+    <form method="dialog">
+      <span class="popup-icon" aria-hidden="true">{{ icon('trash', 22) }}</span>
+      <h2 id="popup-konfirmasi-judul">{{ _("Yakin?") }}</h2>
+      <p data-confirm-text></p>
+      <div class="popup-actions">
+        <button class="btn btn-quiet" value="batal" autofocus>{{ _("Batal") }}</button>
+        <button class="btn btn-danger" value="ya" data-confirm-ok data-default-label="{{ _('Ya, lanjutkan') }}">{{ _("Ya, lanjutkan") }}</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="lightbox" id="pembesar-foto" aria-label="{{ _('Foto lampiran') }}">
+    <figure>
+      <img alt="" data-lightbox-img>
+      <figcaption data-lightbox-caption></figcaption>
+    </figure>
+    <button class="lightbox-btn lightbox-close" type="button" data-lightbox-close aria-label="{{ _('Tutup') }}">{{ icon('x', 22) }}</button>
+    <button class="lightbox-btn lightbox-prev" type="button" data-lightbox-prev aria-label="{{ _('Foto sebelumnya') }}">{{ icon('back', 22) }}</button>
+    <button class="lightbox-btn lightbox-next" type="button" data-lightbox-next aria-label="{{ _('Foto berikutnya') }}">{{ icon('chevron', 22) }}</button>
+    <a class="lightbox-open" data-lightbox-link target="_blank" rel="noopener">{{ _("Buka ukuran asli") }}</a>
+  </dialog>
 
   {% for name in JS_FILES %}
   <script src="{{ asset_url('js/' ~ name) }}" defer></script>

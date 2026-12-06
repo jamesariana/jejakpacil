@@ -2,11 +2,18 @@
 
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
-from ..i18n import _
 from ..constants import EXP_TYPES, PRODI, ROLE_CATEGORIES
 from ..db import execute, query
 from ..forms import validate_experience
-from ..queries import EXP_SELECT, get_or_create_company, set_experience_skills, visibility_sql
+from ..i18n import _
+from ..queries import (
+    EXP_SELECT,
+    celebrate_if_profile_completed,
+    get_or_create_company,
+    profile_checklist,
+    set_experience_skills,
+    visibility_sql,
+)
 from ..security import is_admin, login_required
 from ..utils import Page, delete_upload, save_proof, url_with
 
@@ -121,6 +128,7 @@ def _get_own_experience(experience_id):
 def create():
     errors = {}
     if request.method == "POST":
+        done_before = profile_checklist(g.user)["done"]
         data, errors = validate_experience(request.form)
         proof = None
         upload = request.files.get("proof")
@@ -144,10 +152,13 @@ def create():
             set_experience_skills(experience_id, data["skills"])
             _save_details(experience_id, data)
             flash("Pengalaman ditambahkan.", "success")
+            celebrate_if_profile_completed(g.user["id"], done_before)
             return redirect(url_for("profiles.detail", user_id=g.user["id"]))
         form = request.form
     else:
         form = {"type": "magang", "work_mode": "onsite", "visibility": "sivitas", "how_obtained": "portal"}
+        # Dari tombol di halaman perusahaan: ?perusahaan=Tokopedia langsung mengisi nama perusahaannya.
+        form["company_name"] = request.args.get("perusahaan", "").strip()[:120]
     return render_template(
         "experiences/form.html", form=form, errors=errors, experience=None, company_names=_company_names(),
         selected_stages=_stages_in(form),

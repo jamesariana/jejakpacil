@@ -5,12 +5,12 @@ import io
 
 from flask import Blueprint, Response, abort, flash, g, redirect, render_template, request, url_for
 
-from ..i18n import _
-from ..notifications import notify
-from ..constants import INDUSTRIES
 from .. import attachments
+from ..constants import INDUSTRIES
 from ..db import execute, get_db, query
+from ..i18n import _
 from ..logos import fetch_logo
+from ..notifications import notify
 from ..queries import EXP_SELECT
 from ..security import admin_required
 from ..utils import clean_domain, delete_upload, save_image, valid_url

@@ -95,6 +95,8 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px 16px; align-items: end;
   padding-top: 16px; border-top: 1px solid var(--line);
 }
+/* min-width: 0 supaya isi pilihan yang panjang tidak membuat kolom grid melebar keluar layar. */
+.dir-fields > .dir-group { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .dir-fields .dir-select { width: 100%; }
 .dir-fields .dir-select select { flex: 1; min-width: 0; }
 .dir-filter .dir-text input:not([type="checkbox"]) {

@@ -11,7 +11,6 @@ from flask import Flask, current_app, g, render_template, url_for
 
 from . import attachments, constants, db, i18n, notifications, security, utils
 
-
 # File CSS dan JavaScript, dimuat sesuai urutan daftar ini.
 # Urutan CSS penting: aturan di file belakang menimpa aturan di file depan.
 CSS_FILES = [
@@ -29,6 +28,8 @@ CSS_FILES = [
     "12-cerita-seleksi.css", # bidang pekerjaan dan cerita seleksi
     "13-cv.css",             # buat CV dan halaman cek keaslian
     "14-terbuka.css",        # pengaturan "Terbuka untuk ditanya"
+    "15-penyempurnaan.css",  # tampilan HP, kolom kanan thread, statistik, ringkasan perusahaan
+    "16-animasi.css",        # pop-up, toast, pembesar foto, transisi halaman, animasi
 ]
 JS_FILES = [
     "form.js",        # isian bersyarat, konfirmasi hapus, menu akun
@@ -39,6 +40,7 @@ JS_FILES = [
     "kata-sandi.js",  # tombol Tampilkan kata sandi
     "notifikasi.js",  # angka di ikon lonceng dan pesan
     "cv.js",          # pratinjau CV yang langsung diperbarui
+    "tampilan.js",    # toast, pembesar foto, animasi, perayaan profil lengkap
 ]
 
 

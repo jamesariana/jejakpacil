@@ -2,9 +2,8 @@
 
 from flask import Blueprint, abort, g, render_template, request
 
-from ..constants import INDUSTRIES
+from ..constants import INDUSTRIES, ROLE_CATEGORIES
 from ..db import query
-from ..constants import ROLE_CATEGORIES
 from ..queries import EXP_SELECT, selection_summary, visibility_sql
 from ..security import is_admin
 from ..utils import Page

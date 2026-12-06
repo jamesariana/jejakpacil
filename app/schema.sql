@@ -101,6 +101,24 @@ CREATE TABLE IF NOT EXISTS threads (
     updated_at   TEXT
 );
 
+-- Indeks pencarian teks penuh (FTS5, bawaan SQLite) untuk judul dan isi thread.
+-- Isinya tidak diisi manual: tiga trigger di bawah menyalin setiap perubahan tabel threads.
+CREATE VIRTUAL TABLE IF NOT EXISTS threads_fts USING fts5(
+    title, body,
+    content = 'threads', content_rowid = 'id',
+    tokenize = 'unicode61 remove_diacritics 2'
+);
+CREATE TRIGGER IF NOT EXISTS threads_fts_insert AFTER INSERT ON threads BEGIN
+    INSERT INTO threads_fts (rowid, title, body) VALUES (new.id, new.title, new.body);
+END;
+CREATE TRIGGER IF NOT EXISTS threads_fts_delete AFTER DELETE ON threads BEGIN
+    INSERT INTO threads_fts (threads_fts, rowid, title, body) VALUES ('delete', old.id, old.title, old.body);
+END;
+CREATE TRIGGER IF NOT EXISTS threads_fts_update AFTER UPDATE OF title, body ON threads BEGIN
+    INSERT INTO threads_fts (threads_fts, rowid, title, body) VALUES ('delete', old.id, old.title, old.body);
+    INSERT INTO threads_fts (rowid, title, body) VALUES (new.id, new.title, new.body);
+END;
+
 CREATE TABLE IF NOT EXISTS replies (
     id           INTEGER PRIMARY KEY AUTOINCREMENT,
     thread_id    INTEGER NOT NULL REFERENCES threads (id) ON DELETE CASCADE,

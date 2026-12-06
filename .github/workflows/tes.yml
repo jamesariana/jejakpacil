@@ -30,6 +30,11 @@ jobs:
       - name: Periksa semua file Python bisa dibaca
         run: python -m compileall -q app tests run.py
 
+      - name: Periksa kode Python dengan ruff (import/variabel tak terpakai, urutan import)
+        run: |
+          pip install ruff==0.17.6
+          ruff check .
+
       - name: Periksa sintaks JavaScript
         run: for f in app/static/js/*.js; do node --check "$f"; done
 

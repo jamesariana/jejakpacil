@@ -30,6 +30,9 @@
     <label for="status">{{ _("Status") }}</label>
     <select id="status" name="status">{{ options(C.STATUS, request.args.get('status', ''), _('Semua')) }}</select>
   </div>
+  <div class="field field-check">
+    <label class="check"><input type="checkbox" name="terbuka" value="1"{% if request.args.get('terbuka') == '1' %} checked{% endif %}> {{ _("Hanya yang terbuka untuk ditanya") }}</label>
+  </div>
   <div class="filters-actions">
     <button class="btn btn-primary" type="submit">{{ _("Terapkan") }}</button>
     <a href="{{ url_for('profiles.index') }}">{{ _("Hapus filter") }}</a>
@@ -48,7 +51,7 @@
         <a class="person" href="{{ url_for('profiles.detail', user_id=p.id) }}">
           {{ avatar(p.full_name, p.photo, 'lg') }}
           <span class="person-body">
-            <span class="person-name">{{ p.full_name }}</span>
+            <span class="person-name">{{ p.full_name }}{% if p.open_to_questions %} <span class="badge-open">{{ _("Terbuka untuk ditanya") }}</span>{% endif %}</span>
             <span class="muted">{{ p.prodi|t }} {{ p.angkatan }}, {{ _('alumni') if p.status == 'alumni' else _('mahasiswa aktif') }}</span>
             <span class="muted">{{ jumlah(p.n_exp, "pengalaman") }}{% if p.skills %}. {{ p.skills }}{% endif %}</span>
           </span>

@@ -1,13 +1,15 @@
 """Forum: thread, balasan, suara (upvote), dan laporan. Hanya untuk pengguna yang masuk."""
 
+import re
+
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from .. import attachments
 from ..db import execute, query
+from ..forms import validate_thread
 from ..i18n import _
 from ..notifications import notify
-from ..forms import validate_thread
-from ..queries import approved_companies
+from ..queries import approved_companies, visibility_sql
 from ..security import is_admin, login_required
 from ..utils import Page, delete_upload
 
@@ -35,6 +37,16 @@ def _categories():
     )
 
 
+def fts_query(text):
+    """Ubah teks pencarian jadi kueri FTS5: setiap kata harus ada, boleh sebagai awalan.
+
+    "magang tokop" -> '"magang"* "tokop"*'. Setiap kata dikutip supaya tanda baca dan kata
+    khusus FTS5 (AND, OR, NOT) dari pengguna tidak dibaca sebagai perintah.
+    """
+    words = re.findall(r"\w+", text)
+    return " ".join(f'"{word}"*' for word in words)
+
+
 def _get_thread(thread_id):
     thread = query(f"{THREAD_SELECT} WHERE t.id = ?", (thread_id,), one=True)
     if thread is None or (thread["is_hidden"] and not is_admin()):
@@ -51,9 +63,14 @@ def index():
         where.append("cat.slug = ?")
         params.append(args["kategori"])
     if args.get("q", "").strip():
-        where.append("(t.title LIKE ? OR t.body LIKE ?)")
-        like = f"%{args['q'].strip()}%"
-        params += [like, like]
+        match = fts_query(args["q"])
+        if match:
+            where.append("t.id IN (SELECT rowid FROM threads_fts WHERE threads_fts MATCH ?)")
+            params.append(match)
+        else:  # isinya hanya tanda baca, jadi dicari apa adanya
+            where.append("(t.title LIKE ? OR t.body LIKE ?)")
+            like = f"%{args['q'].strip()}%"
+            params += [like, like]
     where_sql = " AND ".join(where)
     order = "n_votes DESC, t.created_at DESC" if args.get("urut") == "populer" else "t.created_at DESC"
 
@@ -131,12 +148,46 @@ def thread(thread_id):
     return render_template(
         "forum/thread.html",
         thread=thread,
+        **_thread_aside(thread),
         top_level=top_level,
         children=children,
         voted=bool(voted),
         thread_files=attachments.for_owners("thread_id", [thread_id]).get(thread_id, []),
         reply_files=attachments.for_owners("reply_id", [reply["id"] for reply in replies]),
     )
+
+
+def _thread_aside(thread):
+    """Isi kolom kanan halaman thread: penulis, perusahaan yang di-tag, dan thread terkait."""
+    author = None
+    if not thread["is_anonymous"]:  # penulis anonim tidak pernah ditampilkan
+        author = query(
+            "SELECT id, full_name, photo, prodi, angkatan, status, open_to_questions FROM users WHERE id = ?",
+            (thread["author_id"],),
+            one=True,
+        )
+    company = None
+    if thread["company_id"]:
+        vis_sql, vis_params = visibility_sql("e")
+        company = query(
+            f"""SELECT c.name, c.slug, c.logo, c.industry,
+                       (SELECT COUNT(DISTINCT e.user_id) FROM experiences e
+                         WHERE e.company_id = c.id AND {vis_sql}) AS n_people
+                  FROM companies c WHERE c.id = ?""",
+            vis_params + [thread["company_id"]],
+            one=True,
+        )
+    # Thread terkait: perusahaan yang sama kalau di-tag, kalau tidak kategori yang sama.
+    column, value = ("t.company_id", thread["company_id"]) if thread["company_id"] else ("t.category_id", thread["category_id"])
+    related = query(
+        f"""SELECT t.id, t.title, t.created_at,
+                   (SELECT COUNT(*) FROM replies r WHERE r.thread_id = t.id AND r.is_hidden = 0) AS n_replies
+              FROM threads t
+             WHERE {column} = ? AND t.id != ? AND t.is_hidden = 0
+             ORDER BY t.created_at DESC LIMIT 5""",
+        (value, thread["id"]),
+    )
+    return {"author": author, "company": company, "related": related}
 
 
 @bp.route("/t/<int:thread_id>/edit", methods=("GET", "POST"))

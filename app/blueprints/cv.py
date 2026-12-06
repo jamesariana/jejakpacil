@@ -5,12 +5,11 @@ import re
 
 from flask import Blueprint, Response, abort, current_app, flash, g, redirect, render_template, request, url_for
 
-from ..cv import build_cv_pdf
 from ..constants import CV_ITEMS_MAX, CV_SECTIONS
+from ..cv import build_cv_pdf
 from ..db import execute, query
 from ..forms import validate_cv_item
-from ..i18n import _
-from ..i18n import LANGUAGES, current_language
+from ..i18n import LANGUAGES, _, current_language
 from ..queries import EXP_SELECT, user_skills
 from ..security import login_required
 

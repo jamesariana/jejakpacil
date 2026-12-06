@@ -136,3 +136,19 @@ if (themeButtons.length) {
     setTimeout(() => root.classList.remove("theme-switching"), 350);
   }));
 }
+
+// 14. Di HP, bilah atas disembunyikan saat halaman digulir ke bawah dan muncul lagi
+//     begitu digulir ke atas, supaya layar yang kecil tidak tertutup menu terus-menerus.
+const topbar = document.querySelector(".topbar");
+if (topbar) {
+  const small = window.matchMedia("(max-width: 860px)");
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY;
+    if (Math.abs(y - lastY) < 8) return; // abaikan getaran kecil saat jari menyentuh layar
+    const menuOpen = topbar.querySelector("details[open]");
+    const hide = small.matches && y > lastY && y > 120 && !menuOpen && !topbar.contains(document.activeElement);
+    topbar.classList.toggle("topbar-hidden", hide);
+    lastY = y;
+  }, { passive: true });
+}

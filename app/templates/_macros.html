@@ -25,6 +25,7 @@
   {%- elif name == 'edit' -%}<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>
   {%- elif name == 'sun' -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
   {%- elif name == 'moon' -%}<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>
+  {%- elif name == 'sliders' -%}<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>
   {%- elif name == 'chevron' -%}<path d="m9 6 6 6-6 6"/>
   {%- elif name == 'cap' -%}<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
   {%- elif name == 'calendar' -%}<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>
@@ -50,7 +51,9 @@
 
 {% macro avatar(name, photo=None, size='md') %}
   {%- if photo -%}
-    <img class="avatar avatar-{{ size }}" src="{{ media_url('photos', photo) }}" alt="">
+    {#- Gambar kecil di daftar dimuat saat mendekati layar (lazy). Gambar besar di kepala
+        halaman (xl, xxl) langsung terlihat, jadi tetap dimuat segera. -#}
+    <img class="avatar avatar-{{ size }}" src="{{ media_url('photos', photo) }}" alt=""{% if size not in ('xl', 'xxl') %} loading="lazy" decoding="async"{% endif %}>
   {%- else -%}
     <span class="avatar avatar-{{ size }}" style="background: {{ name|warna }}" aria-hidden="true">{{ name|inisial }}</span>
   {%- endif -%}
@@ -59,7 +62,7 @@
 {# Logo perusahaan; jika belum ada file logo, tampilkan kotak berisi inisial. #}
 {% macro logo(name, file=None, size='md') %}
   {%- if file -%}
-    <img class="logo logo-{{ size }}" src="{{ media_url('logos', file) }}" alt="Logo {{ name }}">
+    <img class="logo logo-{{ size }}" src="{{ media_url('logos', file) }}" alt="Logo {{ name }}"{% if size not in ('xl', 'xxl') %} loading="lazy" decoding="async"{% endif %}>
   {%- else -%}
     <span class="logo logo-{{ size }} logo-empty" style="background: {{ name|warna }}" aria-hidden="true">{{ name|inisial }}</span>
   {%- endif -%}
@@ -324,7 +327,7 @@
     <div class="att-grid att-n{{ images|length }}{% if compact %} att-compact{% endif %}">
       {% for f in images %}
         <a href="{{ media_url(folder, f.stored_name) }}" target="_blank" rel="noopener">
-          <img src="{{ media_url(folder, f.stored_name) }}" alt="{{ _('Foto lampiran: {name}', name=f.original_name) }}" loading="lazy">
+          <img src="{{ media_url(folder, f.stored_name) }}" alt="{{ _('Foto lampiran: {name}', name=f.original_name) }}" loading="lazy" decoding="async">
         </a>
       {% endfor %}
     </div>

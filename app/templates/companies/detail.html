@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% from "_macros.html" import logo, exp_item, icon %}
 {% block title %}{{ company.name }}{% endblock %}
+{% block description %}{% if counts.n_orang %}{{ _("{n} mahasiswa dan alumni Fasilkom UI pernah magang atau bekerja di {company}. Lihat posisi, jalur masuk, dan cerita seleksinya.", n=counts.n_orang, company=company.name) }}{% else %}{{ _("Pengalaman magang dan kerja anak Fasilkom UI di {company}.", company=company.name) }}{% endif %}{% endblock %}
+{% block og_image %}{% if company.logo %}{{ url_for('main.media', kind='logos', filename=company.logo, _external=True) }}{% else %}{{ super() }}{% endif %}{% endblock %}
 {% block content %}
 <p class="breadcrumb"><a href="{{ url_for('companies.index') }}">{{ _("Perusahaan") }}</a> / {{ company.name }}</p>
 
@@ -21,6 +23,14 @@
           <div><dd>{{ counts.n_magang }}</dd><dt>{{ _("magang") }}</dt></div>
           <div><dd>{{ counts.n_kerja }}</dd><dt>{{ _("bekerja") }}</dt></div>
         </dl>
+        {# Ringkasan singkat supaya pengunjung langsung tahu gambaran besarnya tanpa menggulir. #}
+        {% if selection.channels or selection.median_weeks or positions %}
+          <ul class="company-facts">
+            {% if positions %}<li>{{ _("Posisi terbanyak:") }} <strong>{{ positions[0].position }}</strong></li>{% endif %}
+            {% if selection.channels %}<li>{{ _("Jalur paling umum:") }} <strong>{{ selection.channels[0].label|t }}</strong></li>{% endif %}
+            {% if selection.median_weeks %}<li>{{ _("Seleksi biasanya") }} <strong>{{ _('{n} minggu', n=selection.median_weeks) }}</strong></li>{% endif %}
+          </ul>
+        {% endif %}
       {% else %}
         <p class="muted">{{ _("Belum ada pengalaman yang dibagikan.") }}</p>
       {% endif %}
@@ -113,8 +123,16 @@
     {% endif %}
   {% endif %}
   {% if g.user %}
-    <p class="selection-cta">{{ _("Pernah melamar ke sini?") }}
-      <a href="{{ url_for('experiences.create') }}#bagian-seleksi">{{ _("Tambahkan cerita seleksimu") }}</a>{{ _(", sebentar saja dan sangat membantu adik tingkat.") }}</p>
+    {% if sel.n_stories %}
+      <p class="selection-cta">{{ _("Pernah melamar ke sini?") }}
+        <a href="{{ url_for('experiences.create', perusahaan=company.name) }}#bagian-seleksi">{{ _("Tambahkan cerita seleksimu") }}</a>{{ _(", sebentar saja dan sangat membantu adik tingkat.") }}</p>
+    {% else %}
+      {# Belum ada cerita: ajakan dibuat lebih menonjol supaya ada yang mengisi pertama kali. #}
+      <div class="selection-cta empty-cta">
+        <p>{{ _("Pernah melamar ke {company}? Jadilah yang pertama bercerita, sebentar saja dan sangat membantu adik tingkat.", company=company.name) }}</p>
+        <a class="btn btn-primary" href="{{ url_for('experiences.create', perusahaan=company.name) }}#bagian-seleksi">{{ icon('route', 16) }}{{ _("Ceritakan proses seleksimu") }}</a>
+      </div>
+    {% endif %}
   {% endif %}
 </section>
 
