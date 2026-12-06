@@ -31,6 +31,7 @@ JejakPacil mengumpulkan riwayat itu di satu tempat yang khusus untuk sivitas Fas
 | Cerita seleksi | Tahapan yang dilalui, lama proses, tingkat kesulitan, contoh pertanyaan, dan tips untuk adik tingkat, dirangkum per perusahaan ("Proses seleksi di ...") |
 | Bidang pekerjaan | Posisi dengan nama berbeda ("BE Intern", "Backend Engineer") dikelompokkan ke satu bidang; bisa difilter di Jelajahi dan muncul di Statistik |
 | Buat CV | Riwayat di profil diunduh jadi CV PDF (Indonesia atau Inggris) dengan foto profil dan pratinjau langsung. Bisa ditambah proyek, organisasi dan kepanitiaan, prestasi, serta sertifikasi yang tersimpan di akun. Pengalaman yang sudah diverifikasi admin diberi tanda ✓ |
+| Notifikasi email | Ringkasan balasan forum, chat baru, dan keputusan admin dikirim ke email (satu email berisi semuanya, lewat perintah terjadwal `email-notifikasi`). Bisa dimatikan di Edit profil atau lewat tautan di email |
 | Simpanan | Tombol Simpan di thread, kartu pengalaman, dan profil orang; semuanya terkumpul di halaman Tersimpan (menu akun). Hanya pemiliknya yang bisa melihat |
 | Chat pribadi | Kirim pesan ke siapa saja dari profil atau thread; teks, foto, dan PDF; penanda belum dibaca; blokir dan laporkan |
 | Statistik | Perusahaan terbanyak, jenis pengalaman, jalur mendapatkan, skill, per angkatan |
@@ -109,7 +110,7 @@ Langkah lengkap untuk PythonAnywhere (gratis), termasuk pengiriman email lewat G
 python -m unittest discover -s tests -v
 ```
 
-Ada 164 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
+Ada 174 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
 seterusnya; pembantu bersamanya di `tests/base.py`). Tesnya mencakup pendaftaran, login, lupa dan ganti kata sandi, CSRF, pengalaman dan
 aturan privasinya, cerita seleksi, unggahan, perusahaan dan panel admin, pengambilan logo (dengan
 balasan tiruan), forum dan lampirannya, chat pribadi, notifikasi, terjemahan Inggris, migrasi database, cadangan database,
@@ -155,9 +156,10 @@ jejakpacil/
 │   ├── attachments.py      lampiran foto/PDF untuk forum dan chat
 │   ├── i18n.py             dua bahasa: fungsi _() dan tombol ID/EN
 │   ├── translations_en.py  kamus terjemahan Inggris
-│   ├── cli.py              perintah create-admin, seed-demo, test-email, dan backup-db
+│   ├── cli.py              perintah create-admin, seed-demo, test-email, backup-db, dan email-notifikasi
 │   ├── cv.py               menyusun CV PDF
 │   ├── mailer.py           mengirim email lewat SMTP (Gmail)
+│   ├── email_digest.py     ringkasan notifikasi lewat email
 │   ├── fonts/              font DejaVu Sans untuk CV PDF (beserta lisensinya)
 │   ├── blueprints/         satu file per fitur
 │   │   ├── main.py         beranda, penyajian file unggahan

@@ -122,12 +122,13 @@ def edit():
             execute(
                 """UPDATE users SET full_name = ?, prodi = ?, angkatan = ?, status = ?, grad_year = ?,
                           bio = ?, photo = ?, cv = ?, github_url = ?, linkedin_url = ?, portfolio_url = ?,
-                          open_to_questions = ?, open_note = ?
+                          open_to_questions = ?, open_note = ?, email_notifications = ?
                     WHERE id = ?""",
                 (
                     data["full_name"], data["prodi"], data["angkatan"], data["status"], data["grad_year"],
                     bio, photo, cv, links["github_url"], links["linkedin_url"], links["portfolio_url"],
                     availability["open_to_questions"], availability["open_note"],
+                    1 if request.form.get("email_notifications") else 0,
                     user["id"],
                 ),
             )

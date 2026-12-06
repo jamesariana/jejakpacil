@@ -33,7 +33,9 @@ Di `nano`, cek isinya:
 
 - `SHOW_DEV_LINKS = False` **harus** tetap False. Kalau True, tautan atur ulang kata sandi muncul
   di layar dan siapa pun bisa mengambil alih akun orang lain.
-- Bagian `MAIL_*` untuk mengirim email verifikasi dan lupa kata sandi. PythonAnywhere gratis
+- `SITE_URL` diisi alamat website, misalnya `https://USERNAME.pythonanywhere.com`. Dipakai untuk
+  tautan di email notifikasi.
+- Bagian `MAIL_*` untuk mengirim email verifikasi, lupa kata sandi, dan notifikasi. PythonAnywhere gratis
   hanya mengizinkan Gmail. Caranya:
   1. Buat akun Gmail khusus kelompok, misalnya `jejakpacil.kelompok@gmail.com`.
   2. Aktifkan **Verifikasi 2 Langkah** di akun Google itu.
@@ -102,17 +104,36 @@ Lalu klik **Reload** di tab Web. Perubahan struktur database dijalankan otomatis
 (lihat `MIGRATIONS` di `app/db.py`), jadi data yang sudah ada tidak hilang. Supaya lebih aman, buat
 cadangan dulu sebelum `git pull` dengan `flask --app run.py backup-db`.
 
-## Cadangan database otomatis
+## Tugas terjadwal: cadangan database dan email notifikasi
 
-Semua data ada di satu file, `instance/jejakpacil.sqlite3`. Kalau file itu rusak atau terhapus,
-semuanya hilang. Buat cadangan harian:
+Dua hal perlu dijalankan otomatis setiap hari:
 
-1. Buka tab **Tasks** di PythonAnywhere.
-2. Tambahkan *scheduled task* harian (jamnya bebas) dengan perintah:
+- **Cadangan database.** Semua data ada di satu file, `instance/jejakpacil.sqlite3`. Kalau file itu
+  rusak atau terhapus, semuanya hilang.
+- **Email notifikasi.** Mengirim ringkasan balasan forum, chat baru, dan keputusan admin ke email
+  pengguna yang belum membacanya di website (lihat `app/email_digest.py`).
+
+Akun gratis PythonAnywhere hanya boleh punya **satu** tugas terjadwal, jadi keduanya digabung:
+
+1. Pastikan `SITE_URL` dan bagian `MAIL_*` di `instance/config.py` sudah diisi (langkah 2).
+2. Buka tab **Tasks** di PythonAnywhere.
+3. Tambahkan *scheduled task* harian, misalnya jam 12:00 UTC (19:00 WIB), dengan perintah:
 
 ```bash
-cd ~/jejakpacil && ~/.virtualenvs/jejakpacil/bin/flask --app run.py backup-db
+cd ~/jejakpacil && ~/.virtualenvs/jejakpacil/bin/flask --app run.py backup-db && ~/.virtualenvs/jejakpacil/bin/flask --app run.py email-notifikasi
 ```
+
+Untuk melihat isi email yang akan dikirim tanpa benar-benar mengirim (juga bisa di laptop):
+
+```bash
+flask --app run.py email-notifikasi --coba
+```
+
+Catatan:
+- Dengan akun gratis, email dikirim sekali sehari. Akun berbayar bisa menjadwalkan tugas setiap
+  jam, sehingga balasan sampai ke email lebih cepat.
+- Gmail membatasi sekitar 500 email per hari. Untuk proyek kelompok ini jauh lebih dari cukup.
+- Pengguna bisa mematikan email di **Edit profil**, atau lewat tautan di bagian bawah setiap email.
 
 Cadangan disimpan di `instance/backups/`, dan hanya 14 yang terbaru yang disimpan (ubah dengan
 `--keep 30`). Untuk memulihkan, matikan web app, salin salah satu cadangan menjadi

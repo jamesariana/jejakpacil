@@ -4,6 +4,7 @@ Contoh pemakaian (dari folder proyek):
     flask --app app create-admin
     flask --app app seed-demo --with-logos
     flask --app app backup-db
+    flask --app app email-notifikasi --coba
 """
 
 import io
@@ -414,6 +415,21 @@ def register_commands(app):
         for name in backups[:-keep] if keep > 0 else []:
             os.remove(os.path.join(folder, name))
             click.echo(f"Cadangan lama dihapus: {name}")
+
+    @app.cli.command("email-notifikasi")
+    @click.option("--coba", is_flag=True, help="Tampilkan isi email di terminal tanpa mengirim.")
+    def email_notifications(coba):
+        """Kirim ringkasan balasan dan chat baru ke email (lihat email_digest.py)."""
+        from .email_digest import run
+        from .mailer import mail_enabled
+
+        if not coba and not mail_enabled():
+            raise click.ClickException(
+                "MAIL_SERVER belum diisi di instance/config.py. Pakai --coba untuk melihat isinya saja."
+            )
+        sent, failed = run(dry_run=coba, echo=click.echo)
+        verb = "disiapkan" if coba else "terkirim"
+        click.echo(f"Selesai: {sent} email {verb}, {failed} gagal.")
 
     @app.cli.command("test-email")
     @click.argument("to")

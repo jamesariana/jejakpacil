@@ -74,6 +74,18 @@
       </div>
     </section>
 
+    {# Notifikasi email: ringkasan balasan dan chat (email_digest.py). #}
+    <section class="form-section" aria-labelledby="bagian-email">
+      <h2 id="bagian-email" class="form-section-title"><span class="icon-tile">{{ icon('bell', 18) }}</span>{{ _("Notifikasi email") }}</h2>
+      <div class="field">
+        <label class="check">
+          <input type="checkbox" name="email_notifications" value="1"{% if form.get('email_notifications') and form.get('email_notifications')|string != '0' %} checked{% endif %}>
+          {{ _("Kirim ringkasan ke {email} kalau ada balasan, chat baru, atau keputusan admin", email=user.email) }}
+        </label>
+        <p class="hint">{{ _("Satu email berisi semua yang baru, bukan satu email per balasan. Yang sudah kamu baca di website tidak ikut dikirim.") }}</p>
+      </div>
+    </section>
+
     <section class="form-section" aria-labelledby="bagian-tautan">
       <h2 id="bagian-tautan" class="form-section-title"><span class="icon-tile">{{ icon('globe', 18) }}</span>{{ _("Tautan dan CV") }}</h2>
 

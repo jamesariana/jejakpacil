@@ -19,6 +19,9 @@ MAIL_USERNAME = "jejakpacil.kelompok@gmail.com"
 MAIL_PASSWORD = "isi sandi aplikasi di sini"
 MAIL_SENDER = "JejakPacil <jejakpacil.kelompok@gmail.com>"
 
+# Alamat website ini. Dipakai untuk tautan di email ringkasan notifikasi.
+SITE_URL = "https://USERNAME.pythonanywhere.com"
+
 # Akun gratis PythonAnywhere hanya boleh mengakses situs tertentu, jadi pengambilan logo
 # perusahaan otomatis kemungkinan gagal. Matikan supaya halaman tidak menunggu.
 LOGO_FETCH_ENABLED = False

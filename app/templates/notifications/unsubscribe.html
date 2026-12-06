@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import icon %}
+{% block title %}{{ _("Notifikasi email") }}{% endblock %}
+{% block content %}
+<section class="narrow narrow-small panel unsubscribe">
+  <span class="icon-tile" aria-hidden="true">{{ icon('bell', 22) }}</span>
+  {% if done %}
+    <h1>{{ _("Notifikasi email dimatikan") }}</h1>
+    <p>{{ _("Kami tidak akan mengirim ringkasan balasan dan chat ke {email} lagi.", email=user.email) }}</p>
+    <p class="muted">{{ _("Berubah pikiran? Nyalakan lagi kapan saja di Edit profil.") }}</p>
+    <a class="btn btn-quiet" href="{{ url_for('profiles.edit') }}#bagian-email">{{ _("Buka Edit profil") }}</a>
+  {% else %}
+    <h1>{{ _("Berhenti menerima email?") }}</h1>
+    <p>{{ _("{name}, kamu tidak akan lagi menerima ringkasan balasan forum dan chat baru di {email}.", name=user.full_name.split(' ')[0], email=user.email) }}</p>
+    <p class="muted">{{ _("Notifikasi di dalam website tetap berjalan seperti biasa.") }}</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-primary" type="submit">{{ _("Ya, matikan notifikasi email") }}</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

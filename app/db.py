@@ -109,9 +109,21 @@ def _m002_forum_search_index(db):
     db.execute("INSERT INTO threads_fts (threads_fts) VALUES ('rebuild')")
 
 
+def _m003_email_notifications(db):
+    """Pengaturan notifikasi email (lihat email_digest.py).
+
+    Pengguna lama dianggap "baru saja dikirimi email", supaya email pertama mereka hanya
+    berisi hal yang terjadi SETELAH fitur ini dipasang, bukan semua notifikasi lama.
+    """
+    add_column_if_missing(db, "users", "email_notifications", "INTEGER NOT NULL DEFAULT 1")
+    add_column_if_missing(db, "users", "email_notified_at", "TEXT")
+    db.execute("UPDATE users SET email_notified_at = CURRENT_TIMESTAMP WHERE email_notified_at IS NULL")
+
+
 MIGRATIONS = [
     _m001_old_columns,
     _m002_forum_search_index,
+    _m003_email_notifications,
 ]
 
 

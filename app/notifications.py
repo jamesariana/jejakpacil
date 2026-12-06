@@ -126,3 +126,24 @@ def counts():
     from .blueprints.messages import unread_count as unread_messages
 
     return jsonify(notifications=unread_count(g.user["id"]), messages=unread_messages(g.user["id"]))
+
+
+# ---------- Berhenti menerima email ----------
+# Tautan ini ada di bagian bawah setiap email ringkasan (email_digest.py). Bisa dibuka tanpa
+# masuk, karena tokennya sudah membuktikan pemilik akun. GET hanya menampilkan tombol; yang
+# mematikan adalah POST, supaya aplikasi email yang membuka tautan otomatis (pratinjau,
+# pemindai virus) tidak ikut mematikan notifikasi tanpa sengaja.
+
+@bp.route("/email/berhenti/<token>", methods=("GET", "POST"))
+def unsubscribe(token):
+    from .email_digest import read_unsubscribe_token
+
+    user_id = read_unsubscribe_token(token)
+    user = query("SELECT id, full_name, email, email_notifications FROM users WHERE id = ?", (user_id,), one=True) if user_id else None
+    if user is None:
+        abort(404)
+    done = False
+    if request.method == "POST":
+        execute("UPDATE users SET email_notifications = 0 WHERE id = ?", (user["id"],))
+        done = True
+    return render_template("notifications/unsubscribe.html", user=user, done=done or not user["email_notifications"])

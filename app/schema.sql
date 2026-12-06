@@ -20,6 +20,8 @@ CREATE TABLE IF NOT EXISTS users (
     portfolio_url TEXT    NOT NULL DEFAULT '',
     open_to_questions INTEGER NOT NULL DEFAULT 0,       -- 1 = bersedia ditanya adik tingkat
     open_note         TEXT    NOT NULL DEFAULT '',      -- topik yang bisa ditanyakan, maks. 120 karakter
+    email_notifications INTEGER NOT NULL DEFAULT 1,     -- 1 = kirim ringkasan balasan dan chat ke email
+    email_notified_at TEXT,                             -- waktu email ringkasan terakhir dikirim
     created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

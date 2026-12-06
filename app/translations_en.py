@@ -940,4 +940,16 @@ EN = {
     'Di halaman Jelajahi, klik Simpan di kartu pengalaman yang ingin kamu pelajari lagi.': 'On the Explore page, click Save on any experience you want to come back to.',
     'Belum ada orang yang disimpan.': 'No saved people yet.',
     'Simpan profil kakak atau adik tingkat yang ingin kamu hubungi nanti.': 'Save the profiles of seniors or juniors you want to contact later.',
+    # Notifikasi email
+    'Notifikasi email': 'Email notifications',
+    'Kirim ringkasan ke {email} kalau ada balasan, chat baru, atau keputusan admin': 'Send a summary to {email} when there are replies, new chats, or admin decisions',
+    'Satu email berisi semua yang baru, bukan satu email per balasan. Yang sudah kamu baca di website tidak ikut dikirim.': 'One email with everything new, not one email per reply. Anything you already read on the website is left out.',
+    'Notifikasi email dimatikan': 'Email notifications turned off',
+    'Kami tidak akan mengirim ringkasan balasan dan chat ke {email} lagi.': 'We will no longer send reply and chat summaries to {email}.',
+    'Berubah pikiran? Nyalakan lagi kapan saja di Edit profil.': 'Changed your mind? Turn them back on anytime in Edit profile.',
+    'Buka Edit profil': 'Open Edit profile',
+    'Berhenti menerima email?': 'Stop receiving emails?',
+    '{name}, kamu tidak akan lagi menerima ringkasan balasan forum dan chat baru di {email}.': '{name}, you will no longer receive summaries of forum replies and new chats at {email}.',
+    'Notifikasi di dalam website tetap berjalan seperti biasa.': 'Notifications inside the website keep working as usual.',
+    'Ya, matikan notifikasi email': 'Yes, turn off email notifications',
 }

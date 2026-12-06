@@ -88,6 +88,10 @@ def create_app(test_config=None):
         # True kalau aplikasi berjalan di belakang proxy (misalnya PythonAnywhere), supaya
         # alamat IP pengunjung dan https terbaca benar.
         BEHIND_PROXY=False,
+        # Alamat website untuk tautan di email ringkasan notifikasi (email_digest.py). Email
+        # dikirim dari perintah terminal, bukan dari halaman, jadi alamatnya tidak bisa ditebak
+        # sendiri. Di PythonAnywhere isi dengan "https://USERNAME.pythonanywhere.com".
+        SITE_URL="http://127.0.0.1:5000",
         # Penyedia logo dicoba berurutan; {domain} diganti domain perusahaan.
         LOGO_FETCH_ENABLED=True,
         LOGO_PROVIDERS=[
