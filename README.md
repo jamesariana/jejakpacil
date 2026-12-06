@@ -31,6 +31,7 @@ JejakPacil mengumpulkan riwayat itu di satu tempat yang khusus untuk sivitas Fas
 | Cerita seleksi | Tahapan yang dilalui, lama proses, tingkat kesulitan, contoh pertanyaan, dan tips untuk adik tingkat, dirangkum per perusahaan ("Proses seleksi di ...") |
 | Bidang pekerjaan | Posisi dengan nama berbeda ("BE Intern", "Backend Engineer") dikelompokkan ke satu bidang; bisa difilter di Jelajahi dan muncul di Statistik |
 | Buat CV | Riwayat di profil diunduh jadi CV PDF (Indonesia atau Inggris) dengan foto profil dan pratinjau langsung. Bisa ditambah proyek, organisasi dan kepanitiaan, prestasi, serta sertifikasi yang tersimpan di akun. Pengalaman yang sudah diverifikasi admin diberi tanda ✓ |
+| Simpanan | Tombol Simpan di thread, kartu pengalaman, dan profil orang; semuanya terkumpul di halaman Tersimpan (menu akun). Hanya pemiliknya yang bisa melihat |
 | Chat pribadi | Kirim pesan ke siapa saja dari profil atau thread; teks, foto, dan PDF; penanda belum dibaca; blokir dan laporkan |
 | Statistik | Perusahaan terbanyak, jenis pengalaman, jalur mendapatkan, skill, per angkatan |
 | Panel admin | Verifikasi, setujui dan gabungkan perusahaan, moderasi forum, kelola pengguna, ekspor CSV |
@@ -108,7 +109,7 @@ Langkah lengkap untuk PythonAnywhere (gratis), termasuk pengiriman email lewat G
 python -m unittest discover -s tests -v
 ```
 
-Ada 141 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
+Ada 164 tes, dipecah satu file per fitur di folder `tests/` (`test_auth.py`, `test_forum.py`, dan
 seterusnya; pembantu bersamanya di `tests/base.py`). Tesnya mencakup pendaftaran, login, lupa dan ganti kata sandi, CSRF, pengalaman dan
 aturan privasinya, cerita seleksi, unggahan, perusahaan dan panel admin, pengambilan logo (dengan
 balasan tiruan), forum dan lampirannya, chat pribadi, notifikasi, terjemahan Inggris, migrasi database, cadangan database,
@@ -168,7 +169,8 @@ jejakpacil/
 │   │   ├── messages.py     chat pribadi (/pesan)
 │   │   ├── cv.py           buat CV (/akun/cv), unduh PDF-nya, dan isian tambahan CV
 │   │   ├── stats.py        statistik
-│   │   └── admin.py        panel admin
+│   │   ├── admin.py        panel admin
+│   │   └── bookmarks.py    simpanan / bookmark (/tersimpan)
 │   ├── templates/          HTML (Jinja2), satu folder per fitur
 │   │   ├── home.html          beranda sebelum masuk
 │   │   ├── home_member.html   beranda setelah masuk
@@ -239,7 +241,8 @@ Database yang sudah berisi data (di laptop atau di PythonAnywhere) diperbarui le
 angka itu dipakai untuk mencatat sudah berapa migrasi yang dijalankan. Saat aplikasi mulai, migrasi
 yang belum dijalankan dikerjakan berurutan, jadi data lama tidak hilang.
 
-Kalau mengubah struktur tabel: (1) ubah `schema.sql`, lalu (2) tambahkan satu fungsi migrasi di
+Tabel **baru** cukup ditambahkan ke `schema.sql` dengan `CREATE TABLE IF NOT EXISTS`, karena file itu
+dijalankan setiap aplikasi mulai. Kalau mengubah tabel yang **sudah ada**: (1) ubah `schema.sql`, lalu (2) tambahkan satu fungsi migrasi di
 **akhir** `MIGRATIONS` yang melakukan perubahan yang sama untuk database lama, misalnya
 `add_column_if_missing(db, "users", "kolom_baru", "TEXT")`. Migrasi yang sudah masuk Git jangan
 diubah lagi, karena database orang lain mungkin sudah menjalankannya.

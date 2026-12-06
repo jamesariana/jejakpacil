@@ -106,6 +106,7 @@
             <div class="menu-list">
               <a href="{{ url_for('main.home') }}">{{ _("Beranda saya") }}</a>
               <a href="{{ url_for('profiles.detail', user_id=g.user.id) }}">{{ _("Profil saya") }}</a>
+              <a href="{{ url_for('bookmarks.index') }}">{{ _("Tersimpan") }}</a>
               <a href="{{ url_for('profiles.edit') }}">{{ _("Edit profil") }}</a>
               <a href="{{ url_for('cv.options') }}">{{ _("Buat CV") }}</a>
               <a href="{{ url_for('auth.change_password') }}">{{ _("Ganti kata sandi") }}</a>

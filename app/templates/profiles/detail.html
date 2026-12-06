@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import avatar, exp_card, icon, progress %}
+{% from "_macros.html" import avatar, exp_card, icon, progress, save_button %}
 {% block title %}{{ person.full_name }}{% endblock %}
 {% block content %}
 <header class="cover-card">
@@ -31,10 +31,13 @@
         <a class="btn btn-quiet" href="{{ url_for('profiles.edit') }}">{{ icon('edit', 16) }}{{ _("Edit profil") }}</a>
       </div>
     {% elif g.user %}
-      <form class="cover-action" method="post" action="{{ url_for('messages.start', user_id=person.id) }}">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-primary" type="submit">{{ icon('chat', 16) }}{{ _("Kirim pesan") }}</button>
-      </form>
+      <div class="cover-action cover-actions">
+        <form method="post" action="{{ url_for('messages.start', user_id=person.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" type="submit">{{ icon('chat', 16) }}{{ _("Kirim pesan") }}</button>
+        </form>
+        {{ save_button('orang', person.id, btn_class='btn btn-quiet save-btn') }}
+      </div>
     {% endif %}
   </div>
 </header>

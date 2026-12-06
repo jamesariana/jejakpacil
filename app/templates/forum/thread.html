@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from "_macros.html" import avatar, logo, icon, cat_badge, attachment_list, file_picker %}
+{% from "_macros.html" import avatar, logo, icon, cat_badge, attachment_list, file_picker, save_button %}
 {% block title %}{{ thread.title }}{% endblock %}
 
 {# Avatar pengirim, atau tanda tanya untuk tulisan anonim. #}
@@ -114,6 +114,7 @@
         </button>
       </form>
       <a class="ghost-btn" href="#tulis">{{ icon('reply', 15) }}{{ _("Balas") }}</a>
+      {% if thread.author_id != g.user.id %}{{ save_button('thread', thread.id, btn_class='ghost-btn save-btn') }}{% endif %}
       {# Kirim pesan pribadi ke penulis. Tidak muncul untuk thread anonim, supaya identitasnya tetap rahasia. #}
       {% if not thread.is_anonymous and thread.author_id != g.user.id %}
         <form method="post" action="{{ url_for('messages.start', user_id=thread.author_id) }}">

@@ -261,3 +261,21 @@ CREATE TABLE IF NOT EXISTS cv_items (
     created_at  TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_cv_items_user ON cv_items (user_id, section);
+
+-- Simpanan (bookmark): thread, pengalaman, atau orang yang ditandai pengguna supaya mudah
+-- dibuka lagi di halaman Tersimpan. Satu baris menyimpan tepat satu hal (lihat CHECK).
+-- Tiga kolom terpisah dipakai supaya ON DELETE CASCADE bekerja: kalau thread, pengalaman,
+-- atau akun dihapus, simpanannya ikut hilang tanpa perlu kode tambahan.
+CREATE TABLE IF NOT EXISTS bookmarks (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id       INTEGER NOT NULL REFERENCES users (id) ON DELETE CASCADE,       -- yang menyimpan
+    thread_id     INTEGER REFERENCES threads (id) ON DELETE CASCADE,
+    experience_id INTEGER REFERENCES experiences (id) ON DELETE CASCADE,
+    person_id     INTEGER REFERENCES users (id) ON DELETE CASCADE,                -- orang yang disimpan
+    created_at    TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK ((thread_id IS NOT NULL) + (experience_id IS NOT NULL) + (person_id IS NOT NULL) = 1),
+    UNIQUE (user_id, thread_id),
+    UNIQUE (user_id, experience_id),
+    UNIQUE (user_id, person_id)
+);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON bookmarks (user_id, created_at);

@@ -116,3 +116,56 @@
   .toast.is-leaving, .reveal { transition: none; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Simpanan / bookmark (bookmarks.py, form.js bagian 17) ---------- */
+.save-form { display: inline-flex; margin: 0; }
+.save-btn { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.save-btn .icon { transition: transform 0.2s ease; }
+.save-btn[aria-pressed="true"] { color: var(--blue); }
+.save-btn[aria-pressed="true"] .icon { fill: currentColor; }
+.save-btn[aria-pressed="true"]:active .icon, .save-btn:active .icon { transform: scale(0.85); }
+:root[data-theme="dark"] .save-btn[aria-pressed="true"] { color: #b9d7ea; }
+/* Tombol kecil di kartu pengalaman */
+.exp-card-save { margin-top: 10px; }
+.exp-card-save .save-btn {
+  padding: 5px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: 0.85rem; font-weight: 600; color: var(--ink-2);
+}
+.exp-card-save .save-btn:hover { background: var(--hover-bg-strong); color: var(--ink); }
+.exp-card-save .save-btn[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-wash); color: var(--ink); }
+:root[data-theme="dark"] .exp-card-save .save-btn { background: #1f3249; border-color: #4f7096; color: #c9dbea; }
+:root[data-theme="dark"] .exp-card-save .save-btn[aria-pressed="true"] { background: #2e4d70; color: #f7fbfc; }
+/* Tombol ikon saja (daftar orang di halaman Tersimpan) */
+.save-btn-icon {
+  justify-content: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 50%;
+  background: var(--surface); color: var(--ink-2);
+}
+
+/* Halaman Tersimpan */
+.count-pill {
+  display: inline-block; min-width: 22px; margin-left: 4px; padding: 1px 7px; border-radius: 999px;
+  background: var(--muted-bg); font-size: 0.78rem; font-weight: 700; text-align: center; color: var(--ink-2);
+}
+.saved-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.saved-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-s);
+}
+.saved-item-body { min-width: 0; display: grid; gap: 4px; }
+.saved-item-body p { margin: 0; font-size: 0.88rem; }
+.saved-item-title { font-weight: 700; color: var(--ink); text-decoration: none; }
+.saved-item-title:hover { text-decoration: underline; }
+.saved-item .save-btn, .saved-person .save-btn:not(.save-btn-icon) {
+  padding: 6px 12px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface);
+  font: inherit; font-size: 0.85rem; font-weight: 600; flex: none;
+}
+/* Tombol simpan di pojok kanan atas kartu orang, supaya kartunya tetap selebar kolom. */
+.saved-person { position: relative; }
+.saved-person .person { padding-right: 60px; }
+.saved-person .save-form { position: absolute; top: 50%; right: 14px; transform: translateY(-50%); }
+.saved-empty { display: grid; justify-items: start; gap: 8px; }
+.saved-empty p { margin: 0; }
+.is-removing { opacity: 0; transform: translateX(12px); transition: opacity 0.25s ease, transform 0.25s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .save-btn .icon, .is-removing { transition: none; }
+}

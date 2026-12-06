@@ -112,10 +112,10 @@ def create_app(test_config=None):
     app.before_request(security.load_logged_in_user)
     app.before_request(security.check_csrf)
 
-    from .blueprints import admin, auth, companies, cv, experiences, forum, main, messages, profiles, stats
+    from .blueprints import admin, auth, bookmarks, companies, cv, experiences, forum, main, messages, profiles, stats
     from .cli import register_commands
 
-    for module in (main, auth, profiles, experiences, companies, forum, messages, stats, admin, cv):
+    for module in (main, auth, profiles, experiences, companies, forum, messages, stats, admin, cv, bookmarks):
         app.register_blueprint(module.bp)
     app.register_blueprint(i18n.bp)
     app.register_blueprint(notifications.bp)
@@ -135,6 +135,7 @@ def create_app(test_config=None):
         jumlah=i18n.count,
         LANGUAGES=i18n.LANGUAGES,
         asset_url=asset_url,
+        is_saved=bookmarks.is_saved,
         CSS_FILES=CSS_FILES,
         JS_FILES=JS_FILES,
     )

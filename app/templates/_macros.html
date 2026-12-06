@@ -25,6 +25,7 @@
   {%- elif name == 'edit' -%}<path d="M4 20h4L19 9l-4-4L4 16v4Z"/>
   {%- elif name == 'sun' -%}<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
   {%- elif name == 'moon' -%}<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/>
+  {%- elif name == 'bookmark' -%}<path d="M6 3.5h12v17l-6-4.2-6 4.2Z"/>
   {%- elif name == 'sliders' -%}<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>
   {%- elif name == 'chevron' -%}<path d="m9 6 6 6-6 6"/>
   {%- elif name == 'cap' -%}<path d="m2 9 10-5 10 5-10 5Z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/>
@@ -178,7 +179,29 @@
 
 {# Kartu pengalaman untuk halaman Jelajahi dan profil.
    can_edit = True menampilkan siapa yang bisa melihat, status verifikasi, dan tombol ubah/hapus. #}
-{% macro exp_card(e, show_person=True, can_edit=False) %}
+{# Tombol Simpan / Tersimpan (bookmark). `kind` adalah 'thread', 'pengalaman', atau 'orang'.
+   Tanpa JavaScript form ini dikirim biasa lalu halaman dimuat ulang; dengan JavaScript
+   (form.js bagian 17) tombolnya langsung berganti tanpa pindah halaman.
+   `remove_on_unsave` dipakai di halaman Tersimpan: item hilang dari daftar saat dibatalkan. #}
+{% macro save_button(kind, target_id, btn_class='save-btn', label=True, remove_on_unsave=False) -%}
+  {%- if g.user -%}
+    {%- set saved = is_saved(kind, target_id) -%}
+    <form class="save-form" method="post" action="{{ url_for('bookmarks.toggle', kind=kind, target_id=target_id) }}" data-save{% if remove_on_unsave %} data-remove-on-unsave{% endif %}>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+      <button type="submit" class="{{ btn_class }}" aria-pressed="{{ 'true' if saved else 'false' }}"
+              data-label-save="{{ _('Simpan') }}" data-label-saved="{{ _('Tersimpan') }}"
+              title="{{ _('Hapus dari simpanan') if saved else _('Simpan untuk dibuka lagi nanti') }}"
+              data-title-save="{{ _('Simpan untuk dibuka lagi nanti') }}" data-title-saved="{{ _('Hapus dari simpanan') }}"
+              {%- if not label %} aria-label="{{ _('Simpan') }}"{% endif %}>
+        {{- icon('bookmark', 16) -}}
+        {%- if label %}<span data-save-label>{{ _('Tersimpan') if saved else _('Simpan') }}</span>{% endif -%}
+      </button>
+    </form>
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro exp_card(e, show_person=True, can_edit=False, remove_on_unsave=False) %}
   <li class="exp-card">
     {{ logo(e.company_name, e.company_logo, 'md') }}
     <div class="exp-card-body">
@@ -228,6 +251,9 @@
     <div class="exp-card-side">
       <span class="muted">{{ _("Didapat lewat") }}</span>
       <strong>{{ (C.HOW_OBTAINED.get(e.how_obtained, _('Lainnya')))|t }}</strong>
+      {% if g.user and not can_edit and e.user_id != g.user.id %}
+        <div class="exp-card-save">{{ save_button('pengalaman', e.id, remove_on_unsave=remove_on_unsave) }}</div>
+      {% endif %}
       {% if can_edit %}
         <div class="exp-card-actions">
           <a class="btn btn-quiet btn-small" href="{{ url_for('experiences.edit', experience_id=e.id) }}">{{ _("Ubah") }}</a>

@@ -57,6 +57,10 @@ def execute(sql, params=()):
 #   2. Tambahkan satu fungsi migrasi di AKHIR daftar MIGRATIONS (untuk database lama).
 #   3. Jangan pernah mengubah atau menghapus migrasi yang sudah ada di Git, karena
 #      database orang lain mungkin sudah menjalankannya.
+#
+# Tabel BARU tidak perlu migrasi: cukup tambahkan CREATE TABLE IF NOT EXISTS di schema.sql.
+# schema.sql dijalankan setiap aplikasi mulai, jadi database lama ikut mendapat tabelnya.
+# Migrasi hanya untuk mengubah tabel yang sudah ada (menambah kolom, mengisi ulang data).
 
 
 # Kolom yang ditambahkan sebelum ada sistem migrasi bernomor.

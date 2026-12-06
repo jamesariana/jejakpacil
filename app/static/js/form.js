@@ -119,3 +119,46 @@ function unlockForm(form) {
 window.addEventListener("pageshow", (event) => {
   if (event.persisted) document.querySelectorAll("form[data-submitting]").forEach(unlockForm);
 });
+
+// 17. Tombol Simpan (bookmark) tanpa memuat ulang halaman.
+//     Form [data-save] dikirim lewat fetch; server membalas {"saved": true/false}.
+//     Semua tombol untuk hal yang sama di halaman ikut berganti (misalnya kartu yang muncul
+//     dua kali). Dipasang di fase capture supaya berjalan sebelum bagian 15 mengunci form.
+//     Kalau fetch gagal, form dikirim biasa sehingga tetap berfungsi.
+document.addEventListener("submit", async (event) => {
+  const form = event.target.closest("form[data-save]");
+  if (!form || !window.fetch) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (form.dataset.busy) return;
+  form.dataset.busy = "1";
+  try {
+    const response = await fetch(form.action, {
+      method: "POST", body: new FormData(form), headers: { "X-Requested-With": "fetch" },
+    });
+    if (!response.ok) throw new Error(String(response.status));
+    const { saved } = await response.json();
+    document.querySelectorAll(`form[data-save][action="${form.getAttribute("action")}"]`).forEach((other) => {
+      const button = other.querySelector("button");
+      button.setAttribute("aria-pressed", String(saved));
+      button.title = saved ? button.dataset.titleSaved : button.dataset.titleSave;
+      const label = button.querySelector("[data-save-label]");
+      if (label) label.textContent = saved ? button.dataset.labelSaved : button.dataset.labelSave;
+      // Di halaman Tersimpan: item yang dibatalkan memudar lalu hilang dari daftar.
+      if (!saved && other.hasAttribute("data-remove-on-unsave")) {
+        const item = other.closest("li");
+        if (item) {
+          item.classList.add("is-removing");
+          setTimeout(() => item.remove(), 250);
+          const pill = document.querySelector(".tabs [aria-current] .count-pill");
+          if (pill) pill.textContent = Math.max(0, Number(pill.textContent) - 1);
+        }
+      }
+    });
+  } catch (e) {
+    delete form.dataset.busy;
+    form.submit(); // cadangan: kirim biasa, halaman dimuat ulang
+    return;
+  }
+  delete form.dataset.busy;
+}, true);

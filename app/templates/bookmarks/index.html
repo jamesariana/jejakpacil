@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, exp_card, icon, save_button %}
+{% block title %}{{ _("Tersimpan") }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ _("Tersimpan") }}</h1>
+  <p class="lede">{{ _("Thread, pengalaman, dan orang yang kamu tandai. Hanya kamu yang bisa melihat daftar ini.") }}</p>
+</div>
+
+{# Tab biasa (tautan). Jumlah di tiap tab membantu tahu isinya tanpa membuka satu per satu. #}
+<nav class="tabs" aria-label="{{ _('Jenis simpanan') }}">
+  {% for key, label, rows in (('thread', 'Thread', threads), ('pengalaman', 'Pengalaman', experiences), ('orang', 'Orang', people)) %}
+    <a href="{{ url_for('bookmarks.index', jenis=key) }}"{% if tab == key %} aria-current="page"{% endif %}>{{ _(label) }} <span class="count-pill">{{ rows|length }}</span></a>
+  {% endfor %}
+</nav>
+
+{% if tab == 'thread' %}
+  {% if threads %}
+    <ul class="saved-list">
+      {% for t in threads %}
+        <li class="saved-item">
+          <div class="saved-item-body">
+            <a class="saved-item-title" href="{{ url_for('forum.thread', thread_id=t.id) }}">{{ t.title }}</a>
+            <p class="muted">{{ t.category_name|t }} · {{ _('Anonim') if t.is_anonymous else t.full_name }} · {{ jumlah(t.n_replies, "balasan") }} · {{ _("disimpan") }} {{ t.saved_at|lalu }}</p>
+          </div>
+          {{ save_button('thread', t.id, remove_on_unsave=True) }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty saved-empty">
+      <p>{{ _("Belum ada thread yang disimpan.") }}</p>
+      <p class="muted">{{ _("Buka thread di forum, lalu klik tombol Simpan supaya mudah dibuka lagi.") }}</p>
+      <a class="btn btn-quiet" href="{{ url_for('forum.index') }}">{{ icon('chat', 16) }}{{ _("Buka forum") }}</a>
+    </div>
+  {% endif %}
+
+{% elif tab == 'pengalaman' %}
+  {% if experiences %}
+    <ul class="exp-list">
+      {% for e in experiences %}{{ exp_card(e, remove_on_unsave=True) }}{% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty saved-empty">
+      <p>{{ _("Belum ada pengalaman yang disimpan.") }}</p>
+      <p class="muted">{{ _("Di halaman Jelajahi, klik Simpan di kartu pengalaman yang ingin kamu pelajari lagi.") }}</p>
+      <a class="btn btn-quiet" href="{{ url_for('experiences.index') }}">{{ icon('search', 16) }}{{ _("Jelajahi pengalaman") }}</a>
+    </div>
+  {% endif %}
+
+{% else %}
+  {% if people %}
+    <ul class="people">
+      {% for p in people %}
+        <li class="saved-person">
+          <a class="person" href="{{ url_for('profiles.detail', user_id=p.id) }}">
+            {{ avatar(p.full_name, p.photo, 'lg') }}
+            <span class="person-body">
+              <span class="person-name">{{ p.full_name }}{% if p.open_to_questions %} <span class="badge-open">{{ _("Terbuka untuk ditanya") }}</span>{% endif %}</span>
+              <span class="muted">{{ p.prodi|t }} {{ p.angkatan }}, {{ _('alumni') if p.status == 'alumni' else _('mahasiswa aktif') }}</span>
+            </span>
+          </a>
+          {{ save_button('orang', p.id, label=False, btn_class='save-btn save-btn-icon', remove_on_unsave=True) }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="empty saved-empty">
+      <p>{{ _("Belum ada orang yang disimpan.") }}</p>
+      <p class="muted">{{ _("Simpan profil kakak atau adik tingkat yang ingin kamu hubungi nanti.") }}</p>
+      <a class="btn btn-quiet" href="{{ url_for('profiles.index') }}">{{ icon('users', 16) }}{{ _("Cari mahasiswa dan alumni") }}</a>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
