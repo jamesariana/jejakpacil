@@ -58,6 +58,20 @@
       {% call field('Skill', 'skills', errors, hint='Pisahkan dengan koma, misalnya: Python, SQL, Figma', optional=True) %}
         <input id="skills" name="skills" value="{{ form.get('skills') or '' }}">
       {% endcall %}
+
+      {# "Terbuka untuk ditanya": lencana di profil dan filter di Jelajahi (lihat validate_availability). #}
+      <div class="field" data-toggle-target="open-note-field" data-toggle-value="1">
+        <label class="check">
+          <input type="checkbox" name="open_to_questions" value="1"{% if form.get('open_to_questions') and form.get('open_to_questions')|string != '0' %} checked{% endif %}>
+          {{ _("Bersedia ditanya adik tingkat") }}
+        </label>
+        <p class="hint">{{ _("Muncul sebagai lencana di profilmu dan bisa disaring di Jelajahi. Orang lain tetap menghubungimu lewat pesan.") }}</p>
+      </div>
+      <div id="open-note-field">
+        {% call field('Topik yang bisa ditanyakan', 'open_note', errors, optional=True) %}
+          <input id="open_note" name="open_note" maxlength="120" value="{{ form.get('open_note') or '' }}" placeholder="{{ _("misalnya magang backend, review CV") }}">
+        {% endcall %}
+      </div>
     </section>
 
     <section class="form-section" aria-labelledby="bagian-tautan">
@@ -97,6 +111,14 @@
       <p class="muted">{{ _("Ganti kata sandi secara berkala. Kalau lupa, kamu bisa mengatur ulang lewat email UI.") }}</p>
     </div>
     <a class="btn btn-quiet" href="{{ url_for('auth.change_password') }}">{{ icon('lock', 16) }}{{ _("Ganti kata sandi") }}</a>
+  </section>
+
+  <section class="panel account-security" aria-labelledby="hapus-akun">
+    <div>
+      <h2 id="hapus-akun">{{ _("Hapus akun") }}</h2>
+      <p class="muted">{{ _("Hapus akunmu dan semua datamu secara permanen.") }}</p>
+    </div>
+    <a class="btn btn-quiet btn-danger" href="{{ url_for('auth.delete_account') }}">{{ icon('trash', 16) }}{{ _("Hapus akun") }}</a>
   </section>
 </section>
 {% endblock %}
