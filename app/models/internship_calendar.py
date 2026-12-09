@@ -2,15 +2,14 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+
 from sqlalchemy import (
+    JSON,
     Boolean,
     DateTime,
     ForeignKey,
-    Index,
     Integer,
-    JSON,
     String,
-    UniqueConstraint,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 

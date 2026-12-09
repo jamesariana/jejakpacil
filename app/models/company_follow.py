@@ -1,7 +1,8 @@
 # app/models/company_follow.py
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
+
 from sqlalchemy import (
     Boolean,
     DateTime,

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from app.repositories.protocols import CompanyFollowRepository, NotificationRepository
+
 from app.schemas.company_follow import (
     ActivityType,
     FollowStatusOut,
@@ -9,7 +10,6 @@ from app.schemas.company_follow import (
     NotificationListOut,
     NotificationOut,
 )
-
 
 ACTIVITY_LABELS_ID: dict[ActivityType, str] = {
     ActivityType.EXPERIENCE: "pengalaman magang baru",

@@ -1,10 +1,9 @@
 # app/schemas/internship_calendar.py
 from __future__ import annotations
 
-from datetime import datetime
 from typing import Annotated
-from pydantic import BaseModel, Field, field_validator
 
+from pydantic import BaseModel, Field, field_validator
 
 MonthInt = Annotated[int, Field(ge=1, le=12)]
 
